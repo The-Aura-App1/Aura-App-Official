@@ -13,7 +13,8 @@ export default function Topbar() {
   return (
     <header className="lg:hidden sticky top-0 z-20
                        aura-bar aura-bar-top
-                       flex items-center justify-between px-4 h-14">
+                       flex items-center justify-between h-[calc(3.5rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)]
+                       pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
       <Link to="/" aria-label="Aura App home" className="flex items-center pt-1">
         <Wordmark className="text-3xl" />
       </Link>

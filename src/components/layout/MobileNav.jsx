@@ -83,7 +83,8 @@ export default function MobileNav() {
     <>
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40
                       aura-bar aura-bar-bottom
-                      grid grid-cols-5 items-end px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+                      grid grid-cols-5 items-end pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]
+                      pl-[max(0.25rem,env(safe-area-inset-left))] pr-[max(0.25rem,env(safe-area-inset-right))]">
         <NavLink to="/" end className={tabClass} data-tour="nav-feed">
           {({ isActive }) => (<><Home size={22} strokeWidth={isActive ? 2.5 : 1.8} /><span>Feed</span></>)}
         </NavLink>

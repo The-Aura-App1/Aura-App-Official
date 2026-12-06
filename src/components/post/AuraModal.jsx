@@ -60,7 +60,7 @@ export default function AuraModal({ post, comment = null, type, onSuccess, onClo
 
       {/* Modal */}
       <div className="relative w-full sm:max-w-sm bg-[var(--bg-secondary)]
-                      rounded-t-3xl sm:rounded-2xl p-6
+                      rounded-t-3xl sm:rounded-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]
                       border border-[var(--border)]
                       animate-slide-up z-10">
 

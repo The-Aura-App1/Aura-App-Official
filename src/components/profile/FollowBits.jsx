@@ -127,7 +127,7 @@ export function FollowListSheet({ username, which, isOwner, onClose, onRemoved }
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={title}>
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className="relative w-full sm:max-w-md max-h-[80vh] flex flex-col bg-[var(--bg-secondary)]
-                      rounded-t-3xl sm:rounded-2xl border border-[var(--border)] animate-slide-up z-10">
+                      rounded-t-3xl sm:rounded-2xl border border-[var(--border)] animate-slide-up z-10 pb-[env(safe-area-inset-bottom)]">
         <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-[var(--border)]">
           <h2 className="text-base font-semibold text-[var(--text-primary)]">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close"

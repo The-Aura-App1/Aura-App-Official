@@ -520,7 +520,7 @@ export default function PostView() {
         <>
           {/* Videos stay pinned at the top while the comments scroll underneath */}
           {post.type === 'video' && (
-            <div className="sticky top-14 lg:top-0 z-10 -mx-4 sm:mx-0 bg-[var(--bg-primary)]">
+            <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] lg:top-0 z-10 -mx-4 sm:mx-0 bg-[var(--bg-primary)]">
               <div className="flex justify-center">
                 <PostMedia post={post} seekable maxHeight="55vh" className="sm:rounded-2xl overflow-hidden shadow-lg shadow-black/30" />
               </div>

@@ -97,7 +97,9 @@ function SceneControls() {
 // controls.
 export function SiteHeader() {
   return (
-    <header className="flex items-center justify-between px-5 sm:px-10 py-6">
+    <header className="flex items-center justify-between py-6 pt-[max(1.5rem,env(safe-area-inset-top))]
+                       pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))]
+                       sm:pl-[max(2.5rem,env(safe-area-inset-left))] sm:pr-[max(2.5rem,env(safe-area-inset-right))]">
       <Link to="/welcome" aria-label="Aura App home" className="shrink-0">
         <img src="/logo192.png" alt="Aura App" className="w-9 h-9 rounded-xl" />
       </Link>

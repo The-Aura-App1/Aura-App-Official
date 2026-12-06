@@ -69,8 +69,10 @@ export default function AppShell() {
 
       <div className="relative z-10 flex flex-col min-h-screen lg:ml-64">
         <Topbar />
-        {/* Bottom padding clears the phone tab bar */}
-        <main className="flex-1 w-full max-w-[672px] mx-auto px-4 pt-4 pb-28 lg:pb-16">
+        {/* Bottom padding clears the phone tab bar (and the home bar under it);
+            side padding clears rounded corners and the notch in landscape */}
+        <main className="flex-1 w-full max-w-[672px] mx-auto pt-4 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-16
+                         pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
           {/* Pages load on first visit; the bars stay put meanwhile */}
           <Suspense fallback={<PageSkeleton />}>
             <Outlet />
