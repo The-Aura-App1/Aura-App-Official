@@ -91,5 +91,10 @@ try {
     console.log(results.at(-1));
   }
   ws.close();
-} finally { chrome.kill(); }
+} finally {
+  chrome.kill();
+  // Each run's Chrome profile is 100+ MB; leaving them filled the disk (2026-12-06)
+  await sleep(1000);
+  fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+}
 fs.writeFileSync(OUT, JSON.stringify(results, null, 2));

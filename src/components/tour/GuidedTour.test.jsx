@@ -164,7 +164,7 @@ test('a new account starts on Light and must pick a theme before going on', asyn
   const onClose = renderTour();
   await settle(1000);
   expect(title()).toBe('Welcome to Aura');
-  expect(mockSetTheme).toHaveBeenCalledWith('light');
+  expect(mockSetTheme).toHaveBeenCalledWith('light', { instant: true });
   const go = screen.getByRole('button', { name: 'Pick a theme to continue' });
   expect(go).toBeDisabled();
   // no way around it: no Skip, and Escape does nothing

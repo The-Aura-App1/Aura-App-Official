@@ -82,7 +82,7 @@ export default function GuidedTour({ onClose }) {
 
   // New accounts see Light underneath until they choose
   useEffect(() => {
-    if (step.pick === 'theme' && !hasTheme && !pickedTheme) setThemeId('light');
+    if (step.pick === 'theme' && !hasTheme && !pickedTheme) setThemeId('light', { instant: true });
   }, [step.pick, hasTheme]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const go = useCallback(delta => {

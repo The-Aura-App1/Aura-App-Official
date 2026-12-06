@@ -22,7 +22,7 @@ export default function Onboarding() {
   const oldEnough = yearOk && thisYear - Number(birthYear) >= MIN_AGE;
   // New accounts start on the Light theme; the tour then has them pick one
   const { setThemeId } = useTheme();
-  useEffect(() => { if (!dbProfile?.theme) setThemeId('light'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!dbProfile?.theme) setThemeId('light', { instant: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const navigate = useNavigate();
 
   const [step, setStep]         = useState(0);

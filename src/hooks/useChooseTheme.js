@@ -35,7 +35,7 @@ export function ThemeSync() {
     if (was !== premium || premium) refreshCustom();
   }, [premium, design, refreshCustom]);
   useEffect(() => {
-    if (getTheme(saved)) setThemeId(saved);
+    if (getTheme(saved)) setThemeId(saved, { instant: true });
   }, [saved, setThemeId]);
   return null;
 }

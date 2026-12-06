@@ -36,9 +36,14 @@ export function ThemeProvider({ children }) {
   currentId.current = themeId;
 
   // Switching themes crossfades the whole screen, scenery included. Browsers
-  // without view transitions blend the colors instead.
-  const setThemeId = useCallback(id => {
+  // without view transitions blend the colors instead. `{ instant: true }`
+  // skips both, for switches nobody asked for (the account's theme applied on
+  // load, Light for new accounts): a crossfade there is a full synchronous
+  // re-render plus a whole-screen animation in the middle of loading, which
+  // was most of the measured load lag on phones (2026-12-06).
+  const setThemeId = useCallback((id, { instant = false } = {}) => {
     if (!id || id === currentId.current) return;
+    if (instant) { setThemeIdNow(id); return; }
     const root = document.documentElement;
     if (document.startViewTransition) {
       document.startViewTransition(() => flushSync(() => setThemeIdNow(id)));

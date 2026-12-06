@@ -12,10 +12,14 @@ const LONG_NAME = 'Ana Lights-Montgomery of the Very Long Display Name';
 const LONG_USER = 'ana_lights_with_a_long_handle';
 const LONG_CAPTION = 'Watched the sunrise from the ridge today after a three hour climb in the dark. Worth the early alarm, the cold coffee and the blisters. The light hit the valley and everything turned gold for about four minutes. #sunrise #hiking #mountains #goldenhour #worthit #nofilter #autumn #outdoors #photography #peaks';
 
+// The account's saved theme is whatever theme this device is on, so the audit
+// and speed runs measure that theme and not ThemeSync switching to another.
+const deviceTheme = (() => { try { return localStorage.getItem('aura-theme-id') || 'night'; } catch { return 'night'; } })();
+
 export const ME = {
   userId: 'audit-me', username: LONG_USER, displayName: LONG_NAME, bio: 'Chasing light on ridgelines, collecting sunsets, and drinking far too much coffee for one person. Say hi!',
   tags: ['hiking', 'photography', 'coffee', 'mountains', 'travel', 'sunsets', 'film', 'climbing', 'books', 'jazz'],
-  isPremium: true, isCreator: true, isAdmin: true, theme: 'night', auraVersion: 2,
+  isPremium: true, isCreator: true, isAdmin: true, theme: deviceTheme, auraVersion: 2,
   auraBalance: 12_345_678, auraSpendable: 345_678, auraEarned: 12_000_000, followerCount: 1_234_567, followingCount: 4321,
   lifetimeEarned: 15_000_000, lifetimeReceived: 15_200_000, lifetimeGiven: 2_345_678, lifetimeTaken: 12_345, lifetimeLost: 6789,
   createdAt: '2025-06-01T00:00:00Z', notificationPrefs: {}, commentVisibilityDefault: 'anyone', usernameStatus: { canChange: true },

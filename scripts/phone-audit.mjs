@@ -152,6 +152,9 @@ try {
   close();
 } finally {
   chrome.kill();
+  // Each run's Chrome profile is 100+ MB; leaving them filled the disk (2026-12-06)
+  await new Promise(r => setTimeout(r, 1000));
+  fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
 }
 
 // ── Report ──
