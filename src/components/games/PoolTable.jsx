@@ -87,21 +87,72 @@ function rolled(pole, dx, dy) {
   return v.map(x => x / l);
 }
 
+// A stripe ball's band runs round the ball square to its axis, and the number
+// sits on the band, like a real ball. So each ball keeps two directions: the
+// number (`p`) and the band's axis (`a`, square to p, pointing at a white cap).
+const START_AXIS = n => { const a = n * 2.4; const t = 0.35; return [Math.cos(t) * Math.cos(a), Math.cos(t) * Math.sin(a), -Math.sin(t)]; };
+const unit = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
+// keeps the axis exactly square to the number as rounding piles up
+function squareTo(a, p) {
+  const d = a[0] * p[0] + a[1] * p[1] + a[2] * p[2];
+  return unit([a[0] - d * p[0], a[1] - d * p[1], a[2] - d * p[2]]);
+}
+
 // Keeps each ball's orientation from frame to frame (safe to call twice with
 // the same positions: nothing moves, nothing turns)
 function useRolling(positions) {
-  const state = useRef({ last: [], poles: [] });
+  const state = useRef({ last: [], turns: [] });
   const s = state.current;
   positions.forEach((b, n) => {
-    if (!s.poles[n]) s.poles[n] = START_POLE(n);
+    if (!s.turns[n]) s.turns[n] = { p: START_POLE(n), a: START_AXIS(n) };
     const prev = s.last[n];
-    if (b && prev) s.poles[n] = rolled(s.poles[n], b[0] - prev[0], b[1] - prev[1]);
+    if (b && prev) {
+      const dx = b[0] - prev[0], dy = b[1] - prev[1];
+      const p = rolled(s.turns[n].p, dx, dy);
+      s.turns[n] = { p, a: squareTo(rolled(s.turns[n].a, dx, dy), p) };
+    }
     s.last[n] = b ? [b[0], b[1]] : null;
   });
-  return s.poles;
+  return s.turns;
 }
 
-function Ball({ n, x, y, clip, pole = [0, 0, 1] }) {
+// sin of the band's half-width: seen side on, the colored band covers the
+// middle 72% of the ball and the white caps the rest, as on real stripes
+const BAND = 0.72;
+
+// The part of the white cap round `a` that faces the viewer, as an SVG path
+// (orthographic view, z towards the viewer). The cap's edge is a circle on the
+// ball; its front arc is drawn exactly, then the outline closes along the
+// ball's rim through the cap. Empty when the cap is round the back.
+export function capPath(a, radius = R) {
+  const h = BAND, r = Math.sqrt(1 - h * h);
+  const u = unit(Math.abs(a[2]) < 0.9 ? [a[1], -a[0], 0] : [0, a[2], -a[1]]);
+  const w = [a[1] * u[2] - a[2] * u[1], a[2] * u[0] - a[0] * u[2], a[0] * u[1] - a[1] * u[0]];
+  const at = t => [0, 1, 2].map(i => h * a[i] + r * (Math.cos(t) * u[i] + Math.sin(t) * w[i]));
+  const fmt = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${(x * radius).toFixed(2)} ${(y * radius).toFixed(2)}`).join(' ') + ' Z';
+  const STEPS = 40;
+
+  // the edge's depth is h·az + r·A·cos(t − φ); it's in front where that's ≥ 0
+  const A = Math.hypot(u[2], w[2]);
+  const c = A < 1e-6 ? (a[2] > 0 ? -2 : 2) : (-h * a[2]) / (r * A);
+  if (c >= 1) return '';
+  if (c <= -1) return fmt(Array.from({ length: STEPS }, (_, i) => at((2 * Math.PI * i) / STEPS)));
+
+  const phi = Math.atan2(w[2], u[2]), half = Math.acos(c);
+  const arc = Array.from({ length: STEPS + 1 }, (_, i) => at(phi - half + (2 * half * i) / STEPS));
+  // back along the rim from the arc's end to its start, through the cap
+  const TAU = 2 * Math.PI, mod = x => ((x % TAU) + TAU) % TAU;
+  const end = Math.atan2(arc[STEPS][1], arc[STEPS][0]), start = Math.atan2(arc[0][1], arc[0][0]);
+  const ccw = mod(start - end), via = Math.atan2(a[1], a[0]);
+  const span = mod(via - end) < ccw ? ccw : ccw - TAU;
+  const rim = Array.from({ length: STEPS - 1 }, (_, i) => {
+    const t = end + (span * (i + 1)) / STEPS;
+    return [1.03 * Math.cos(t), 1.03 * Math.sin(t)]; // just past the rim, so no hairline shows
+  });
+  return fmt([...arc, ...rim]);
+}
+
+function Ball({ n, x, y, clip, pole = [0, 0, 1], axis = [1, 0, 0] }) {
   const [px, py, pz] = pole;
   const tilt = (Math.atan2(py, px) * 180) / Math.PI;
   const shadow = <ellipse cx={4} cy={7} rx={R * 0.95} ry={R * 0.8} fill="#000" opacity="0.32" />;
@@ -121,8 +172,8 @@ function Ball({ n, x, y, clip, pole = [0, 0, 1] }) {
   const cx = px * R * 0.92, cy = py * R * 0.92;
   const disc = pz > 0.05 && (
     <g transform={`translate(${cx} ${cy}) rotate(${tilt})`}>
-      <ellipse rx={R * 0.5 * pz} ry={R * 0.5} fill="#f6f3ea" />
-      <g transform={`rotate(${-tilt}) scale(${Math.max(pz, 0.25)} 1)`} opacity={Math.min(1, pz * 1.6)}>
+      <ellipse rx={R * 0.46 * pz} ry={R * 0.46} fill="#f6f3ea" />
+      <g transform={`rotate(${-tilt}) scale(${Math.max(pz, 0.25)} 1)`} opacity={Math.max(0, Math.min(1, (pz - 0.2) * 2.5))}>
         <text y={6} textAnchor="middle" fontSize={n > 9 ? 15 : 17} fontWeight="700" fill="#141414" fontFamily="system-ui, sans-serif">{n}</text>
       </g>
     </g>
@@ -130,11 +181,13 @@ function Ball({ n, x, y, clip, pole = [0, 0, 1] }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       {shadow}
-      <circle r={R} fill={stripe ? '#f6f3ea' : color(n)} />
-      {/* a stripe is the band round the ball's equator, seen at whatever tilt it has rolled to */}
+      <circle r={R} fill={color(n)} />
+      {/* a stripe is the colored band with a white cap at each end of its axis;
+          the number sits on the band */}
       {stripe && (
-        <g clipPath={`url(#${clip})`}>
-          <ellipse rx={R * 1.02} ry={R * Math.max(Math.abs(pz), 0.02)} transform={`rotate(${tilt + 90})`} fill="none" stroke={color(n)} strokeWidth={R * 1.1} />
+        <g clipPath={`url(#${clip})`} fill="#f6f3ea">
+          <path d={capPath(axis)} />
+          <path d={capPath(axis.map(v => -v))} />
         </g>
       )}
       {disc}
@@ -308,7 +361,7 @@ export default function PoolTable({ view, seat, players, move, busy, myTurn }) {
   const canShoot = myTurn && !busy && !playing && !view.over;
   const balls = playing ? frame : view.balls;
   const shown = balls.map((b, n) => (n === 0 && place && !playing ? place : b));
-  const poles = useRolling(shown);
+  const turns = useRolling(shown);
   const cue = shown[0];
   const path = canShoot && cue && !placing ? aimPath(shown, cue, angle, spin[1]) : null;
   const showStick = (path || strike) && cue;
@@ -494,7 +547,7 @@ export default function PoolTable({ view, seat, players, move, busy, myTurn }) {
               )}
             </g>
           )}
-          {shown.map((b, n) => (b ? <Ball key={n} n={n} x={b[0]} y={b[1]} clip={clip} pole={poles[n]} /> : null))}
+          {shown.map((b, n) => (b ? <Ball key={n} n={n} x={b[0]} y={b[1]} clip={clip} pole={turns[n].p} axis={turns[n].a} /> : null))}
           {showStick && (
             <g pointerEvents="none" transform={`translate(${cue[0]} ${cue[1]}) rotate(${(angle * 180) / Math.PI + 180})`}
               style={{ opacity: strike ? 0 : 1, transition: strike ? 'opacity .35s ease .12s' : 'none' }}>

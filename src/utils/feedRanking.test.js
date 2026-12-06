@@ -27,9 +27,34 @@ test('ties keep their original order', () => {
 });
 
 test('"more" topics move up and "less" topics move down', () => {
-  const posts = [post('top', 5), post('music', 4, ['music']), post('gaming', 4.5, ['gaming'])];
+  const posts = [post('top', 5), post('gaming', 4.5, ['gaming']), post('music', 4, ['music']),
+    post('f1', 3), post('f2', 2), post('f3', 1)];
   const ranked = rankFeed(posts, { more: ['music'], less: ['gaming'] });
-  expect(ids(ranked)).toEqual(['music', 'top', 'gaming']);
+  expect(ids(ranked)).toEqual(['music', 'top', 'f1', 'f2', 'f3', 'gaming']);
+});
+
+// The server's hotScore is 1.0 per 12.5 hours, and the live pool spans weeks
+// (demo posts from 2026-10-27, newer posts from mid-November). Choices must
+// still change the top of the feed (bug 2026-11-20).
+test('choices reshape the top of a pool that spans weeks', () => {
+  const EPOCH = Date.parse('2026-01-01T00:00:00Z') / 1000;
+  const hot = (iso, aura) => Math.log10(Math.max(aura, 1)) + (Date.parse(iso) / 1000 - EPOCH) / 45000;
+  const topics = ['photography', 'music', 'cooking', 'gaming', 'travel', 'art'];
+  const pool = [
+    ...Array.from({ length: 6 }, (_, i) => post(`video${i}`, hot(`2026-11-13T20:0${i}:00Z`, 5), ['art'])),
+    ...Array.from({ length: 60 }, (_, i) =>
+      post(`old${i}`, hot(`2026-10-27T21:${String(i).padStart(2, '0')}:00Z`, (i * 37) % 120), [topics[i % 6]])),
+  ].sort((a, b) => b.hotScore - a.hotScore);
+
+  const top = rankFeed(pool, { more: ['cooking'], less: ['art'] }).slice(0, 10);
+  const cooking = top.filter(p => p.tags.includes('cooking'));
+  expect(cooking.length).toBeGreaterThanOrEqual(EXPLORE_EVERY + 2);
+  expect(top.some(p => p.tags.includes('art'))).toBe(false);
+});
+
+test('with no preferences a weeks-wide pool keeps the server order', () => {
+  const posts = [post('new', 610), post('mid', 590.5), post('old', 574.2), post('older', 574.1)];
+  expect(ids(rankFeed(posts, NONE))).toEqual(['new', 'mid', 'old', 'older']);
 });
 
 test('scores apply the boost and penalty once per post, not per tag', () => {

@@ -3,8 +3,13 @@
 @tailwind utilities;
 
 /* Themes (src/themes): Day is the default below, Night is `.dark`, and the
-   other themes override both by `data-theme` further down. */
-:root {
+   other themes override both by `data-theme` further down.
+   The Day and Night scene layers on the public pages carry their own
+   data-theme, so they restate these defaults rather than inheriting the
+   visitor's saved theme from <html> (which turned Day's logo near-white). */
+:root,
+[data-theme="day"],
+[data-theme="night"] {
   /* The purple palette behind Tailwind's aura-* colors, as RGB channels so
      opacity modifiers like bg-aura-500/10 work. A theme can recolor it. */
   --aura-950: 13 6 24;
@@ -1144,7 +1149,8 @@ h1, h2, h3 {
 
 /* While the page is scrolling, the scenery holds still (see utils/scrollCalm.js),
    so the phone spends its effort on the scroll. It picks up again a moment
-   after scrolling stops. */
+   after scrolling stops. Not on taps: pausing every scene animation at the
+   moment of a tap made taps slower, not faster (tap-speed.mjs, 2026-12-06). */
 html.is-scrolling .aura-app-sky *,
 html.is-scrolling .aura-scenery > [aria-hidden] * {
   animation-play-state: paused !important;

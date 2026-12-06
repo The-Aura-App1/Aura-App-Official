@@ -700,7 +700,25 @@ async function getFeed(viewerId) {
 
   // Private accounts' posts reach only their followers
   const posts = await visibleToViewer(active.filter(post => picked.has(post)), viewerId);
-  return response(200, { posts: await forViewer(posts, viewerId) });
+  return response(200, { posts: poolScores(await forViewer(posts, viewerId)) });
+}
+
+// The app adds its "more/less" boosts to hotScore, but hotScore counts 1.0 per
+// 12.5 hours and the pool spans weeks, so no choice could lift an older post
+// past newer ones (2026-11-20). The feed gets each post's place in the pool
+// instead, from FEED_SCORE_SPAN (hottest) to 0 (coolest), in the same order;
+// equal scores share a place. Matches poolBase in src/utils/feedRanking.js.
+const FEED_SCORE_SPAN = 2;
+function poolScores(posts) {
+  const last = Math.max(1, posts.length - 1);
+  let place = 0;
+  let previous;
+  posts.forEach((post, k) => {
+    if (k > 0 && post.hotScore !== previous) place = k;
+    previous = post.hotScore;
+    post.hotScore = FEED_SCORE_SPAN * (1 - place / last);
+  });
+  return posts;
 }
 
 // `mine`: the author asking for their own posts (the Creator page) gets group

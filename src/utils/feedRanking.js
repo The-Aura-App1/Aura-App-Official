@@ -3,7 +3,14 @@ import { postTopicIds } from './topics';
 import { hashtagKey } from './hashtags';
 import { EMPTY_TASTE, hasTaste, prepareTaste, tasteMatch } from './tasteProfile';
 
-// hotScore units: 1.0 = about 12.5 hours newer, or 10x the aura
+// The server's hotScore counts 1.0 per 12.5 hours (or 10x the aura), and the
+// pool spans weeks of posts, so a fixed boost in those units could never lift
+// an older post past newer ones (2026-11-20: "not adjusting my feed").
+// rankFeed puts the pool's hotScore order on a 0..BASE_SPAN scale instead
+// (hottest BASE_SPAN, coolest 0), so a choice moves a post the same share of
+// the feed however old the pool is: "more" lifts a post past 75% of it, and
+// "less" sinks it below every post the person didn't mute.
+export const BASE_SPAN     = 2;
 export const MORE_BOOST    = 1.5;
 export const LESS_PENALTY  = 3;
 export const EXPLORE_EVERY = 5;
@@ -46,9 +53,9 @@ function bestMatch(postVec, hashKeys, words) {
 }
 
 // Returns the post's score and whether it matches anything the user wants more of
-function evaluate(post, prefs, words, taste) {
+function evaluate(post, prefs, words, taste, base = post.hotScore ?? 0) {
   const tags = postTopicIds(post);
-  let score = post.hotScore ?? 0;
+  let score = base;
 
   const topicMore = tags.some(t => prefs.more.includes(t));
   const topicLess = tags.some(t => prefs.less.includes(t));
@@ -69,6 +76,21 @@ function evaluate(post, prefs, words, taste) {
 
 const prepared = taste => (taste && hasTaste(taste) ? prepareTaste(taste) : null);
 
+// Each post's place in the pool by hotScore, from BASE_SPAN (hottest) to 0
+// (coolest). Equal hotScores share a place.
+function poolBase(posts) {
+  const order = posts.map((post, i) => ({ hot: post.hotScore ?? 0, i })).sort((a, b) => b.hot - a.hot);
+  const last  = Math.max(1, posts.length - 1);
+  const base  = new Array(posts.length);
+  let place = 0;
+  order.forEach((entry, k) => {
+    if (k > 0 && entry.hot !== order[k - 1].hot) place = k;
+    base[entry.i] = BASE_SPAN * (1 - place / last);
+  });
+  return base;
+}
+
+// One post on its own has no pool, so this scores it from its raw hotScore
 export function scorePost(post, prefs, taste = EMPTY_TASTE) {
   return evaluate(post, prefs, keywordVectors(prefs), prepared(taste)).score;
 }
@@ -79,8 +101,9 @@ export function scorePost(post, prefs, taste = EMPTY_TASTE) {
 export function rankFeed(posts, prefs, taste = EMPTY_TASTE) {
   const words  = keywordVectors(prefs);
   const learned = prepared(taste);
+  const base   = poolBase(posts);
   const ranked = posts
-    .map((post, i) => ({ post, i, ...evaluate(post, prefs, words, learned) }))
+    .map((post, i) => ({ post, i, ...evaluate(post, prefs, words, learned, base[i]) }))
     .sort((a, b) => b.score - a.score || a.i - b.i);
   if (!prefs.more.length && !words.more.length && !learned) return ranked.map(entry => entry.post);
 

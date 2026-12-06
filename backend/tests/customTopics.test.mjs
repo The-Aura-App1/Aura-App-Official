@@ -77,4 +77,12 @@ assert.equal(feed.status, 200);
 const listed = new Set(feed.body.posts.flatMap(p => p.customTopics ?? []));
 assert.ok(listed.has('home baking'), 'custom topics come back on the posts');
 assert.equal(JSON.stringify(feed.body).includes('"topic":"home baking"'), false);
+
+// Feed scores are each post's place in the pool, 2 (hottest) down to 0, in
+// order, so the app's more/less boosts can move posts (bug 2026-11-20)
+const scores = feed.body.posts.map(p => p.hotScore);
+assert.ok(scores.length > 1);
+assert.equal(scores[0], 2);
+assert.equal(scores.at(-1), 0);
+assert.ok(scores.every((s, i) => i === 0 || s <= scores[i - 1]), 'feed scores stay in order');
 console.log('custom topics: ok');

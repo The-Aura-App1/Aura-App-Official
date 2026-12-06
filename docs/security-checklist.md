@@ -47,7 +47,7 @@ Work down the 🔲 and ⚠️ items; each says what to do.
 ## Account-level (free, needs you: Claude Code's AWS user has no access)
 - 🔲 **Billing alert:** Billing > Budgets > Create budget > "Monthly cost budget" (zero-spend or e.g. $10), email alerts at 80% and 100%. Catches abuse or a runaway bill early.
 - 🔲 **IAM Access Analyzer:** IAM > Access analyzer > Create analyzer (zone of trust: this account). Free; flags anything shared outside the account (like the public media bucket).
-- 🔲 **Domain:** Route 53 won't register domains on this free-plan account, so buy it at a registrar (Cloudflare, Porkbun, Namecheap), then add it in Amplify > Domain management; Amplify shows the DNS records to add at the registrar.
+- ✅ **Domain:** https://auraapp.social and www (2026-11-17), registered at Cloudflare with DNS-only (grey cloud) CNAMEs to Amplify, certificate managed by Amplify. Still to do: lock API and S3 CORS to the domain, and add it to the Cognito callback and sign-out URLs.
 
 ## IAM
 - ✅ Each Lambda has its own role with only the tables and actions it uses (`backend/iam/`, checked against the live roles on 2026-11-16).
