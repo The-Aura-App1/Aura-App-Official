@@ -11,6 +11,12 @@
     <meta name="theme-color" content="#0f0a1f" media="(prefers-color-scheme: dark)" />
     <!-- Sets the saved theme before anything paints; tiny, and cached -->
     <script src="%PUBLIC_URL%/theme-boot.js"></script>
+    <!-- The logo's font (Kaushan Script), fetched with the page and held back
+         briefly rather than drawn in a stand-in: without this, phones showed
+         the logo in their own script font (Snell Roundhand on iPhones) until
+         the app had started and asked for it -->
+    <link rel="preload" href="%PUBLIC_URL%/fonts/post/kaushan-script.woff2" as="font" type="font/woff2" crossorigin />
+    <style>@font-face { font-family: 'aura-logo'; src: url('%PUBLIC_URL%/fonts/post/kaushan-script.woff2') format('woff2'); font-display: block; }</style>
     <meta
       name="description"
       content="Aura: a consumer-centered approach to social media. Your feed follows the choices you make, and aura rewards the posts people genuinely value."

@@ -1254,7 +1254,9 @@ button:hover > .aura-mark, a:hover > .aura-mark { filter: drop-shadow(0 0 3px rg
 .aura-wordmark {
   position: relative;
   display: inline-block;
-  font-family: 'aura-post-kaushan-script', cursive;   /* loaded by Wordmark.jsx (loadPostFont) */
+  /* declared and preloaded in public/index.html; the fallback is the app's
+     serif, never `cursive` (phones draw that as their own fancy script) */
+  font-family: 'aura-logo', 'Fraunces Variable', Georgia, serif;
   font-style: normal;
   font-weight: 400;
   font-variation-settings: normal;

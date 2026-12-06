@@ -1,4 +1,4 @@
-import React, { Suspense, createContext, lazy, useContext, useEffect, useRef, useState } from 'react';
+import React, { Suspense, createContext, lazy, memo, useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Pause, Play, SkipForward } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
@@ -22,12 +22,31 @@ const LOADERS = {
   deep: () => import('../scenes/Abyss'), dunes: () => import('../scenes/GoldenDunes'), lanterns: () => import('../scenes/LanternLake'),
 };
 const LAZY = Object.fromEntries(Object.entries(LOADERS).map(([id, load]) => [id, lazy(load)]));
-// The public pages rotate through scenes: fetch them all once the page is idle
-export function prefetchScenes() {
+// The public pages rotate through scenes: fetch them all once the page is
+// idle. `now` fetches them straight away (a theme menu was opened).
+export function prefetchScenes({ now = false } = {}) {
   const go = () => Object.values(LOADERS).forEach(load => load().catch(() => {}));
-  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(go, { timeout: 4000 });
+  if (now) go();
+  else if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(go, { timeout: 4000 });
   else setTimeout(go, 2500);
 }
+
+// A theme's scene code, loaded (or already loaded), so a theme switch can
+// wait for it and show the whole scene at once instead of the colors first
+// and the scenery popping in later. sceneReady says whether it's in already.
+const ready = new Set(['sky']);
+export function loadScene(scene) {
+  if (!scene || ready.has(scene) || !LOADERS[scene]) return Promise.resolve();
+  return LOADERS[scene]().then(() => { ready.add(scene); }, () => {});
+}
+export const sceneReady = scene => !scene || ready.has(scene) || !LOADERS[scene];
+
+// Start downloading the saved theme's scene as the app starts, not once
+// sign-in has finished and the page is drawn
+try {
+  const saved = getTheme(localStorage.getItem('aura-theme-id'));
+  if (saved?.scene) loadScene(saved.scene);
+} catch { /* no storage: it loads when shown */ }
 
 // Fixed positions so the sparkles don't jump around between renders.
 const SPARKLES = [
@@ -203,8 +222,11 @@ function useGentleMotion(ref) {
 const SCENES = { sky: SkyDecor, ...LAZY };
 
 // The scenery for a theme: Day and Night share the sky (styled by the
-// `dark` class), Snowy Peaks and Duskfall have their own.
-export function SceneDecor({ scene, variant = 'page' }) {
+// `dark` class), Snowy Peaks and Duskfall have their own. Memoized: a scene
+// is thousands of shapes, and without it every keystroke on the sign-in
+// page and every page change in the app re-rendered the whole scene, which
+// made typing and taps slow on phones (2026-12-06).
+export const SceneDecor = memo(function SceneDecor({ scene, variant = 'page' }) {
   const ref = useRef(null);
   useGentleMotion(ref);
   const Scene = SCENES[scene];
@@ -216,7 +238,7 @@ export function SceneDecor({ scene, variant = 'page' }) {
       </Suspense>
     </div>
   );
-}
+});
 
 // ── Rotating scenery on the public pages ────────────────────────────
 
@@ -297,7 +319,8 @@ function useSceneRotation() {
 
 // Each scene on its own layer, styled light or dark by its own theme. A new
 // scene fades in over the old one, which is removed once it's covered.
-function SceneLayers({ index }) {
+// Memoized so the page's own updates (typing in a form) don't redraw it.
+const SceneLayers = memo(function SceneLayers({ index }) {
   const [layers, setLayers] = useState([index]);
 
   useEffect(() => {
@@ -317,7 +340,7 @@ function SceneLayers({ index }) {
       </div>
     );
   });
-}
+});
 
 // Tells the glass card under the mouse where the cursor is, for
 // its hover glow (.aura-glass-card in index.css).

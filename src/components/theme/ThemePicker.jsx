@@ -4,6 +4,7 @@ import { Check, Palette } from 'lucide-react';
 import { allThemes } from '../../themes';
 import { useTheme } from '../../context/ThemeContext';
 import useChooseTheme from '../../hooks/useChooseTheme';
+import { prefetchScenes } from '../auth/AuthBackdrop';
 
 // A tiny picture of the app in the theme: its background, a post card with
 // a couple of text lines, and an accent dot.
@@ -29,6 +30,8 @@ function ThemePreview({ theme, className = '' }) {
 export function ThemeCards({ onPick }) {
   const { themeId } = useTheme();
   const chooseTheme = useChooseTheme();
+  // fetch the scenes now, so a tap switches at once
+  useEffect(() => { prefetchScenes({ now: true }); }, []);
   return (
     <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Theme">
       {allThemes().map(theme => {
@@ -63,6 +66,7 @@ export function ThemeCards({ onPick }) {
 export function ThemeTiles({ onPick, chosen }) {
   const { themeId } = useTheme();
   const chooseTheme = useChooseTheme();
+  useEffect(() => { prefetchScenes({ now: true }); }, []);
   const groups = [['light', 'Light'], ['dark', 'Dark']];
   return (
     <div className="flex flex-col gap-2.5" role="radiogroup" aria-label="Theme">
@@ -96,6 +100,9 @@ export function ThemeMenu({ placement = 'below', align = 'right', children, butt
   const chooseTheme = useChooseTheme();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+
+  // Opening the menu fetches the scenes, so a tap switches at once
+  useEffect(() => { if (open) prefetchScenes({ now: true }); }, [open]);
 
   // Close on a click elsewhere or on Escape
   useEffect(() => {

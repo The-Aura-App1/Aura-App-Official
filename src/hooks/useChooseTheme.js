@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { getTheme } from '../themes';
+import { loadScene, sceneReady } from '../components/auth/AuthBackdrop';
 import { api } from '../api';
 import { studioAllowed, setStudioAllowed, saveCustom, customUpdatedAt } from '../themes/customTheme';
 
@@ -12,9 +13,13 @@ export default function useChooseTheme() {
   const { setThemeId } = useTheme();
   const { dbProfile } = useAuth();
   return id => {
-    if (!getTheme(id)) return;
-    setThemeId(id);
+    const theme = getTheme(id);
+    if (!theme) return;
     if (dbProfile) api.updateProfile({ theme: id }).catch(() => {});
+    // Switch once the scene's code is in, so the whole scene appears with the
+    // new colors (the menus start fetching scenes as they open)
+    if (sceneReady(theme.scene)) setThemeId(id);
+    else loadScene(theme.scene).then(() => setThemeId(id));
   };
 }
 

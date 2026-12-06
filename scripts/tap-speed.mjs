@@ -2,6 +2,8 @@
 // theme, so scene work that competes with taps shows up.
 //   1. node scripts/serve-build.mjs build-audit 3124
 //   2. node scripts/tap-speed.mjs [--themes night,abyss] [--cpu 4] [--rounds 3] [--out tap-speed.json]
+//      --typing: instead, types into the sign-in page's email box (the public
+//      pages' rotating scenery is behind it) and times each key press
 // Opens the feed at 390x844 with the CPU slowed, lets the scene run, then taps
 // the phone tab bar (Groups, Notifications, Feed) a few rounds. Reports each
 // tap's time to the next paint (the Event Timing API, as INP uses), the median
@@ -18,12 +20,13 @@ const CPU = Number(arg('cpu', '4'));
 const ROUNDS = Number(arg('rounds', '3'));
 const OUT = arg('out', 'tap-speed.json');
 const TABS = ['/groups', '/notifications', '/'];
+const TYPING = process.argv.includes('--typing');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const port = 9950 + Math.floor(Math.random() * 40);
 
 const SETUP = `(() => {
   window.__taps = [];
-  new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.name === 'pointerdown' || e.name === 'click' || e.name === 'pointerup') window.__taps.push({ name: e.name, d: e.duration, t: e.startTime }); })
+  new PerformanceObserver(l => { for (const e of l.getEntries()) if (['pointerdown', 'click', 'pointerup', 'keydown', 'keypress', 'keyup', 'input', 'beforeinput'].includes(e.name)) window.__taps.push({ name: e.name, d: e.duration, t: e.startTime }); })
     .observe({ type: 'event', durationThreshold: 16, buffered: true });
 })()`;
 
@@ -54,16 +57,25 @@ try {
   for (const theme of THEMES) {
     await send('Emulation.setCPUThrottlingRate', { rate: 1 });
     await send('Page.navigate', { url: `${BASE}/favicon.ico` }); await sleep(300);
-    const storage = { 'aura.tour.v2.audit-me': 'done', 'aura-audit-signed-out': '0', 'aura-theme-id': theme, 'aura-theme-base': theme === 'light' || theme === 'day' ? 'light' : 'dark' };
+    const storage = { 'aura.tour.v2.audit-me': 'done', 'aura-audit-signed-out': TYPING ? '1' : '0', 'aura-theme-id': theme, 'aura-theme-base': theme === 'light' || theme === 'day' ? 'light' : 'dark' };
     await evaluate(`localStorage.clear(); Object.entries(${JSON.stringify(storage)}).forEach(([k, v]) => localStorage.setItem(k, v)); true`);
-    await send('Page.navigate', { url: BASE + '/' });
+    await send('Page.navigate', { url: BASE + (TYPING ? '/signin' : '/') });
     await sleep(5000);
     await send('Emulation.setCPUThrottlingRate', { rate: CPU });
     await sleep(1500);
     const idle = JSON.parse(await evaluate(IDLE, true));
     await evaluate('window.__taps = []; true');
     let missed = 0;
-    for (let r = 0; r < ROUNDS; r++) {
+    if (TYPING) {
+      const ok = await evaluate(`(() => { const i = document.querySelector('input[type=email], input[name=email], input'); if (!i) return false; i.focus(); return true; })()`);
+      if (!ok) missed++;
+      for (const ch of 'someone.long@example.com'.slice(0, 8 * ROUNDS)) {
+        await send('Input.dispatchKeyEvent', { type: 'keyDown', text: ch, key: ch, unmodifiedText: ch });
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', key: ch });
+        await sleep(350);
+      }
+    }
+    for (let r = 0; r < (TYPING ? 0 : ROUNDS); r++) {
       for (const href of TABS) {
         // The phone tab bar's link (the last visible one, the sidebar is hidden on phones)
         const box = JSON.parse(await evaluate(`JSON.stringify((() => {
