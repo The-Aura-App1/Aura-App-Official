@@ -44,10 +44,13 @@ const BASE = arg('url', 'http://localhost:3124');
 const THEME = arg('theme', 'lantern-lake');
 const OUT = arg('out', 'scene-shots');
 const PAGE = arg('page', '/');
+// --signed-out: the public pages, paused on THEME (they draw some scenes bigger)
+const OUTSIDE = process.argv.includes('--signed-out');
 const TIMES = arg('times', '0,2.7,9.3,31.4').split(',').map(Number);
 const SIZES = [{ name: 'phone', width: 390, height: 844, scale: 3, mobile: true }, { name: 'desktop', width: 1440, height: 900, scale: 1, mobile: false }];
 // Hide the app so only the scenery shows
-const HIDE = 'main, header, nav, aside, .aura-tour { visibility: hidden !important; }' + arg('css', '');
+// (the public pages draw their scenery inside main, so there only the content goes)
+const HIDE = (OUTSIDE ? '.aura-heaven, .aura-tour' : 'main, header, nav, aside, .aura-tour') + ' { visibility: hidden !important; }' + arg('css', '');
 // Freeze every CSS animation at the same moment, with the same delays
 // (waits until the GPU has the frozen frames too: animations it runs are paused separately)
 const FREEZE = t => `(async () => { const all = document.getAnimations(); for (const a of all) { a.pause(); a.currentTime = ${t * 1000}; } document.querySelectorAll('svg').forEach(s => { if (s.pauseAnimations) { s.pauseAnimations(); s.setCurrentTime(${t}); } }); await Promise.all(all.map(a => a.ready)); for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(r)); return all.length; })()`;
@@ -69,7 +72,7 @@ try {
   for (const size of SIZES) {
     await send('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height, deviceScaleFactor: size.scale, mobile: size.mobile });
     await send('Page.navigate', { url: `${BASE}/favicon.ico` }); await sleep(300);
-    const storage = { 'aura.tour.v2.audit-me': 'done', 'aura-audit-signed-out': '0', 'aura-theme-id': THEME, 'aura-theme-base': THEME === 'light' || THEME === 'day' ? 'light' : 'dark' };
+    const storage = { 'aura.tour.v2.audit-me': 'done', 'aura-audit-signed-out': OUTSIDE ? '1' : '0', ...(OUTSIDE ? { 'aura-scenery-paused': THEME } : null), 'aura-theme-id': THEME, 'aura-theme-base': THEME === 'light' || THEME === 'day' ? 'light' : 'dark' };
     await evaluate(`localStorage.clear(); Object.entries(${JSON.stringify(storage)}).forEach(([k, v]) => localStorage.setItem(k, v)); true`);
     await send('Page.navigate', { url: BASE + PAGE });
     await sleep(5000);
@@ -77,7 +80,7 @@ try {
       const count = await evaluate(FREEZE(time), true);
       await sleep(400);
       const shot = await send('Page.captureScreenshot', { format: 'png' });
-      const file = path.join(OUT, `${THEME}-${size.name}-${time}.png`);
+      const file = path.join(OUT, `${THEME}${OUTSIDE ? '-out' : ''}-${size.name}-${time}.png`);
       fs.writeFileSync(file, Buffer.from(shot.result.data, 'base64'));
       console.log(file, `${count} animations frozen`);
     }

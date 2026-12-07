@@ -4,6 +4,7 @@ import TwinklingStars from './TwinklingStars';
 import { FloatingCloud } from './Clouds';
 import { spruceRow, ridgePoints, areaUnder } from './terrain';
 import './dreamscapes.css';
+import Baked from './Baked';
 
 // Firefly Grove: a clearing deep in an old forest on a moonlit night. Rows
 // of trunks recede into blue mist; moonbeams slant down through the gaps,
@@ -231,6 +232,7 @@ export default function FireflyGrove({ variant = 'page' }) {
       <div className={`absolute inset-x-0 bottom-0 ${page ? 'h-[72vh] min-h-[360px]' : 'h-[60vh] min-h-[300px]'}`}>
         {/* Far forest and the back rows of trunks, fading into mist. The
             trunks run up past the top of this layer to the top of the screen. */}
+        <Baked name="ff-trunks" px={2560}>
         <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
           <defs>
             <linearGradient id="ff-mist" x1="0" y1="0" x2="0" y2="1">
@@ -260,6 +262,7 @@ export default function FireflyGrove({ variant = 'page' }) {
           <path d={MID_TRUNKS.d} fill="url(#ff-trunk-mid)" filter="url(#ff-bark)" />
           <path d={MID_TRUNKS.lit} fill="none" stroke="#bfe6dc" strokeOpacity="0.22" strokeWidth="2" />
         </svg>
+        </Baked>
 
         {/* The clearing: ground, pond, log, reeds, near trunks and ferns */}
         <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">

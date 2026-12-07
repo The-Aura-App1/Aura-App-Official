@@ -32,7 +32,8 @@
 
 /* Valley fog drifting back and forth (the band is wider than the scene). */
 .aura-peaks-fog { animation: fogDrift 40s ease-in-out infinite alternate; }
-@keyframes fogDrift { from { transform: translateX(-60px); } to { transform: translateX(60px); } }
+/* on the fog's box (Baked), which is the viewBox's size: 3.75% of 1600 is 60 units */
+@keyframes fogDrift { from { transform: translateX(-3.75%); } to { transform: translateX(3.75%); } }
 
 /* A gust: a thin, soft streak of blown snow that sweeps across the screen
    and fades, then waits off to the left until its next pass. */
@@ -414,7 +415,8 @@
   mask-image: linear-gradient(90deg, black 70%, transparent);
   -webkit-mask-image: linear-gradient(90deg, black 70%, transparent);
 }
-.aura-city-hill svg {
+/* each of the hill's layers (Baked images, or svgs while baking) */
+.aura-city-hill-art {
   mask-image: linear-gradient(90deg, black 85%, transparent);
   -webkit-mask-image: linear-gradient(90deg, black 85%, transparent);
 }

@@ -2,7 +2,8 @@ import React, { Suspense, createContext, lazy, memo, useContext, useEffect, useR
 import { Link } from 'react-router-dom';
 import { Pause, Play, SkipForward } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
-import { getTheme, PUBLIC_ROTATION } from '../../themes';
+import { getTheme, PUBLIC_ROTATION, THEMES } from '../../themes';
+import { preloadBaked } from '../scenes/Baked';
 import TwinklingStars from '../scenes/TwinklingStars';
 import { CloudBank, FloatingCloud } from '../scenes/Clouds';
 import ShootingStars from '../scenes/ShootingStars';
@@ -31,21 +32,27 @@ export function prefetchScenes({ now = false } = {}) {
   else setTimeout(go, 2500);
 }
 
-// A theme's scene code, loaded (or already loaded), so a theme switch can
-// wait for it and show the whole scene at once instead of the colors first
-// and the scenery popping in later. sceneReady says whether it's in already.
-const ready = new Set(['sky']);
+// A theme's scene, loaded: its code and its baked images, fetched and
+// decoded (or already in), so a theme switch can wait for it and show the
+// whole scene at once instead of the colors first and the scenery popping in
+// later. sceneReady says whether it's in already.
+const ready = new Set();
+const loading = new Map();
 export function loadScene(scene) {
-  if (!scene || ready.has(scene) || !LOADERS[scene]) return Promise.resolve();
-  return LOADERS[scene]().then(() => { ready.add(scene); }, () => {});
+  if (!scene || ready.has(scene)) return Promise.resolve();
+  if (!loading.has(scene)) {
+    const code = LOADERS[scene] ? LOADERS[scene]().catch(() => {}) : Promise.resolve();
+    const images = preloadBaked(THEMES.filter(t => t.scene === scene).map(t => t.id));
+    loading.set(scene, Promise.all([code, images]).then(() => { ready.add(scene); }));
+  }
+  return loading.get(scene);
 }
-export const sceneReady = scene => !scene || ready.has(scene) || !LOADERS[scene];
+export const sceneReady = scene => !scene || ready.has(scene);
 
 // Start downloading the saved theme's scene as the app starts, not once
-// sign-in has finished and the page is drawn
+// sign-in has finished and the page is drawn (the public pages open on Day)
 try {
-  const saved = getTheme(localStorage.getItem('aura-theme-id'));
-  if (saved?.scene) loadScene(saved.scene);
+  loadScene(getTheme(localStorage.getItem('aura-theme-id'))?.scene ?? 'sky');
 } catch { /* no storage: it loads when shown */ }
 
 // Fixed positions so the sparkles don't jump around between renders.
@@ -291,6 +298,12 @@ function useSceneRotation() {
     const timer = setInterval(() => setIndex(i => (i + 1) % PUBLIC_ROTATION.length), HOLD_MS);
     return () => clearInterval(timer);
   }, [paused]);
+
+  // this scene's images and the next one's, before it fades in
+  useEffect(() => {
+    loadScene(getTheme(PUBLIC_ROTATION[index])?.scene);
+    loadScene(getTheme(PUBLIC_ROTATION[(index + 1) % PUBLIC_ROTATION.length])?.scene);
+  }, [index]);
 
   useEffect(() => {
     lastSceneIndex = index;

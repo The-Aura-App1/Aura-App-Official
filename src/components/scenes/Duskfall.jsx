@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import seeded from './seeded';
 import TwinklingStars from './TwinklingStars';
+import Baked from './Baked';
 
 const WIDTH = 1600;
 // The SVG starts a little above the horizon so the headland can rise above it.
@@ -207,12 +208,6 @@ export default function Duskfall({ variant = 'page' }) {
               <stop offset="0%" stopColor="#4b3a6a" stopOpacity="0.28" />
               <stop offset="100%" stopColor="#4b3a6a" stopOpacity="0" />
             </linearGradient>
-            {/* The sea's last thin wash over the sand, fading at both edges */}
-            <linearGradient id="dusk-foam" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#efe6ff" stopOpacity="0" />
-              <stop offset="45%" stopColor="#efe6ff" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#efe6ff" stopOpacity="0" />
-            </linearGradient>
             {/* Wet sand at the water's edge is as dark as the shallows, so the
                 shoreline blends rather than cuts; it lightens as it dries */}
             <linearGradient id="dusk-sand" x1="0" y1="0" x2="0" y2="1">
@@ -221,9 +216,6 @@ export default function Duskfall({ variant = 'page' }) {
               <stop offset="60%" stopColor="#2a1c2e" />
               <stop offset="100%" stopColor="#170f1c" />
             </linearGradient>
-            <filter id="dusk-soft" x="-5%" y="-100%" width="110%" height="300%">
-              <feGaussianBlur stdDeviation="4" />
-            </filter>
             {/* The afterglow lives in the SVG, not the CSS sky, so it always
                 sits right on the horizon whatever the screen shape. */}
             <linearGradient id="dusk-glow-band" x1="0" y1="0" x2="0" y2="1">
@@ -276,9 +268,27 @@ export default function Duskfall({ variant = 'page' }) {
           <path d={`M -100 ${SHORE} C 400 ${SHORE - 12} 1100 ${SHORE + 10} ${WIDTH + 100} ${SHORE - 6} L ${WIDTH + 100} ${BOTTOM} L -100 ${BOTTOM} Z`} fill="url(#dusk-sand)" />
           <path d={`M -100 ${SHORE} C 400 ${SHORE - 12} 1100 ${SHORE + 10} ${WIDTH + 100} ${SHORE - 6} L ${WIDTH + 100} ${SHORE + 70} C 1000 ${SHORE + 80} 500 ${SHORE + 64} -100 ${SHORE + 74} Z`}
             fill="url(#dusk-damp)" />
-          <path className="aura-dusk-foam" d={`M -100 ${SHORE - 10} C 400 ${SHORE - 22} 1100 ${SHORE} ${WIDTH + 100} ${SHORE - 16} L ${WIDTH + 100} ${SHORE + 8} C 1100 ${SHORE + 22} 400 ${SHORE + 2} -100 ${SHORE + 12} Z`}
-            fill="url(#dusk-foam)" filter="url(#dusk-soft)" />
         </svg>
+        {/* The foam is baked and its wash (an opacity pulse) plays on the
+            whole image, so Safari never blurs it again */}
+        <Baked name="dusk-foam" px={2560} soft boxClass="aura-dusk-foam">
+          <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox={`0 ${TOP} ${WIDTH} ${BOTTOM - TOP}`}
+            preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+            <defs>
+              {/* The sea's last thin wash over the sand, fading at both edges */}
+              <linearGradient id="dusk-foam" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#efe6ff" stopOpacity="0" />
+                <stop offset="45%" stopColor="#efe6ff" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#efe6ff" stopOpacity="0" />
+              </linearGradient>
+              <filter id="dusk-soft" x="-5%" y="-100%" width="110%" height="300%">
+                <feGaussianBlur stdDeviation="4" />
+              </filter>
+            </defs>
+            <path d={`M -100 ${SHORE - 10} C 400 ${SHORE - 22} 1100 ${SHORE} ${WIDTH + 100} ${SHORE - 16} L ${WIDTH + 100} ${SHORE + 8} C 1100 ${SHORE + 22} 400 ${SHORE + 2} -100 ${SHORE + 12} Z`}
+              fill="url(#dusk-foam)" filter="url(#dusk-soft)" />
+          </svg>
+        </Baked>
       </div>
     </>
   );

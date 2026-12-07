@@ -1,6 +1,7 @@
 import React from 'react';
 import seeded from './seeded';
 import TwinklingStars from './TwinklingStars';
+import Baked from './Baked';
 
 // City Skies: a dreamy city at night, seen from a rooftop. A big soft moon
 // and stars over a violet sky that glows magenta towards the horizon, slow
@@ -144,6 +145,9 @@ const STRINGS = POSTS.slice(0, -1).map((x, i) => {
 const BULB_SETS = [0, 1, 2].map(set => STRINGS.flatMap(s => s.bulbs.filter((_, k) => k % 3 === set)));
 
 // A water tower standing on the roof, off to the right.
+// The searchlights' feet
+const BEAMS = [{ x: 780, className: '' }, { x: 1210, className: 'aura-city-beam-2' }];
+
 const TOWER_X = 1330;
 function WaterTower() {
   return (
@@ -182,39 +186,56 @@ const FAR_RIDGE = 'M 0 200 L 0 96 C 70 86 120 92 180 98 C 260 104 330 86 410 80 
 function SignHill() {
   return (
     <div className="aura-city-hill absolute left-0" aria-hidden="true">
-      <svg className="block w-full h-auto" viewBox="0 0 600 200">
-        <defs>
-          <radialGradient id="city-floodlight" cx="50%" cy="80%" r="60%">
-            <stop offset="0%" stopColor="#ffe9f6" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#ffe9f6" stopOpacity="0" />
-          </radialGradient>
-          <filter id="city-sign-glow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="2.4" result="b" />
-            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-          </filter>
-        </defs>
-        <path d={FAR_RIDGE} fill="#1f1748" />
-        <path d={HILL} fill="#170f36" />
-        <path d="M 0 118 C 60 104 110 84 170 70 C 220 58 262 50 300 52 C 360 56 420 82 480 112" fill="none" stroke="#9d86ff" strokeOpacity="0.35" strokeWidth="1.2" />
-        {/* Floodlight washing up the slope under the letters */}
-        <ellipse cx="166" cy="92" rx="120" ry="40" fill="url(#city-floodlight)" />
-        {/* The scaffolding behind each letter */}
-        {SIGN.map((l, i) => (
-          <path key={`s${i}`} d={`M ${l.x + 7} ${l.y - 8} v 14 M ${l.x + 29} ${l.y - 8} v 14 M ${l.x + 7} ${l.y + 4} L ${l.x + 29} ${l.y - 6}`}
-            stroke="#6d5fa8" strokeOpacity="0.7" strokeWidth="0.9" />
-        ))}
-        <g className="aura-city-sign" filter="url(#city-sign-glow)">
+      {/* Baked into three layers, in the drawing's order: the hill, the
+          glowing letters (whose glow pulses, so they pulse as a whole image
+          and Safari never blurs them again) and the homes' lights. The
+          first sets the height; the others lie over it. */}
+      <div className="relative">
+      <Baked name="city-hill" px={1200}>
+        <svg className="aura-city-hill-art block w-full h-auto" viewBox="0 0 600 200">
+          <defs>
+            <radialGradient id="city-floodlight" cx="50%" cy="80%" r="60%">
+              <stop offset="0%" stopColor="#ffe9f6" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#ffe9f6" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <path d={FAR_RIDGE} fill="#1f1748" />
+          <path d={HILL} fill="#170f36" />
+          <path d="M 0 118 C 60 104 110 84 170 70 C 220 58 262 50 300 52 C 360 56 420 82 480 112" fill="none" stroke="#9d86ff" strokeOpacity="0.35" strokeWidth="1.2" />
+          {/* Floodlight washing up the slope under the letters */}
+          <ellipse cx="166" cy="92" rx="120" ry="40" fill="url(#city-floodlight)" />
+          {/* The scaffolding behind each letter */}
           {SIGN.map((l, i) => (
-            <path key={i} d={LETTERS[l.ch]} fill="#f6f0ff" fillRule="evenodd"
-              transform={`translate(${l.x} ${l.y - LETTER_H}) rotate(${l.lean} 16 ${LETTER_H}) scale(${(LETTER_H * 0.82) / 100} ${LETTER_H / 100})`} />
+            <path key={`s${i}`} d={`M ${l.x + 7} ${l.y - 8} v 14 M ${l.x + 29} ${l.y - 8} v 14 M ${l.x + 7} ${l.y + 4} L ${l.x + 29} ${l.y - 6}`}
+              stroke="#6d5fa8" strokeOpacity="0.7" strokeWidth="0.9" />
           ))}
-        </g>
-        {/* A few homes' lights scattered on the hillside */}
-        {[[40, 132], [66, 126], [330, 92], [372, 104], [410, 116], [452, 132], [500, 150], [118, 120]].map(([x, y], i) => (
-          <circle key={`h${i}`} cx={x} cy={y} r="1.3" fill="#ffd894" opacity="0.8" />
-        ))}
-      </svg>
-      {/* The hill carries on down behind the city */}
+        </svg>
+      </Baked>
+      <Baked name="city-sign" px={1200} boxClass="aura-city-sign">
+        <svg className="aura-city-hill-art absolute inset-0 w-full h-full" viewBox="0 0 600 200">
+          <defs>
+            <filter id="city-sign-glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.4" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+          </defs>
+          <g filter="url(#city-sign-glow)">
+            {SIGN.map((l, i) => (
+              <path key={i} d={LETTERS[l.ch]} fill="#f6f0ff" fillRule="evenodd"
+                transform={`translate(${l.x} ${l.y - LETTER_H}) rotate(${l.lean} 16 ${LETTER_H}) scale(${(LETTER_H * 0.82) / 100} ${LETTER_H / 100})`} />
+            ))}
+          </g>
+        </svg>
+      </Baked>
+      <Baked name="city-hill-lights" px={1200}>
+        <svg className="aura-city-hill-art absolute inset-0 w-full h-full" viewBox="0 0 600 200">
+          {/* A few homes' lights scattered on the hillside */}
+          {[[40, 132], [66, 126], [330, 92], [372, 104], [410, 116], [452, 132], [500, 150], [118, 120]].map(([x, y], i) => (
+            <circle key={`h${i}`} cx={x} cy={y} r="1.3" fill="#ffd894" opacity="0.8" />
+          ))}
+        </svg>
+      </Baked>
+      </div>
       <div className="aura-city-hill-base" />
     </div>
   );
@@ -308,32 +329,45 @@ export default function CitySkies({ variant = 'page' }) {
               <stop offset="60%" stopColor="#c0479a" stopOpacity="0.28" />
               <stop offset="100%" stopColor="#ff8a7a" stopOpacity="0.5" />
             </linearGradient>
-            <linearGradient id="city-haze" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#d35aa8" stopOpacity="0" />
-              <stop offset="100%" stopColor="#d35aa8" stopOpacity="0.4" />
-            </linearGradient>
-            <linearGradient id="city-beam" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stopColor="#e9e2ff" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#e9e2ff" stopOpacity="0" />
-            </linearGradient>
-            <radialGradient id="city-glow">
-              <stop offset="0%" stopColor="#ffe6c4" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#ffb86b" stopOpacity="0" />
-            </radialGradient>
-            <filter id="city-beam-soft" x="-50%" y="-10%" width="200%" height="120%">
-              <feGaussianBlur stdDeviation="5" />
-            </filter>
           </defs>
 
           {/* The city's glow on the sky, always right behind the skyline */}
           <rect x="-200" y="120" width={WIDTH + 400} height="400" fill="url(#city-horizon)" />
 
-          {/* Searchlights sweeping slowly from somewhere in the city */}
-          <g filter="url(#city-beam-soft)">
-            <path className="aura-city-beam" d="M 780 470 L 742 -60 L 818 -60 Z" fill="url(#city-beam)" />
-            <path className="aura-city-beam aura-city-beam-2" d="M 1210 470 L 1172 -60 L 1248 -60 Z" fill="url(#city-beam)" />
-          </g>
-
+        </svg>
+        {/* Searchlights sweeping slowly from somewhere in the city: each
+            beam is baked and swings as a whole image about its foot, so
+            Safari never blurs it again */}
+        {BEAMS.map(b => (
+          <Baked key={b.x} name={`city-beam-${b.x}`} px={2560} soft boxClass={`aura-city-beam ${b.className}`}
+            boxStyle={{ transformOrigin: `${(b.x / WIDTH) * 100}% ${(470 / HEIGHT) * 100}%` }}>
+            <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+              preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+              <defs>
+                <linearGradient id={`city-beam-${b.x}`} x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stopColor="#e9e2ff" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#e9e2ff" stopOpacity="0" />
+                </linearGradient>
+                <filter id={`city-beam-soft-${b.x}`} x="-50%" y="-10%" width="200%" height="120%">
+                  <feGaussianBlur stdDeviation="5" />
+                </filter>
+              </defs>
+              <path d={`M ${b.x} 470 L ${b.x - 38} -60 L ${b.x + 38} -60 Z`} fill={`url(#city-beam-${b.x})`} filter={`url(#city-beam-soft-${b.x})`} />
+            </svg>
+          </Baked>
+        ))}
+        <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="city-glow">
+              <stop offset="0%" stopColor="#ffe6c4" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="#ffb86b" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="city-haze" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#d35aa8" stopOpacity="0" />
+              <stop offset="100%" stopColor="#d35aa8" stopOpacity="0.4" />
+            </linearGradient>
+          </defs>
           <path d={FAR.d} fill="#2b2160" />
           <path d={FAR_WINDOWS.paths.join(' ')} fill="#f3c4ec" opacity="0.55" />
           <path d={NEEDLE} fill="#251c58" />

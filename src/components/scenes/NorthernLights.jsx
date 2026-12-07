@@ -6,6 +6,7 @@ import ChimneySmoke from './ChimneySmoke';
 import { ridgePoints, areaUnder, lineThrough, spruceRow, smoothThrough } from './terrain';
 import { ridge, snowPath, shadePaths, fogPath } from './SnowyPeaks';
 import './dreamscapes.css';
+import Baked from './Baked';
 
 // Northern Lights: a polar night over a frozen lake. Aurora curtains fold
 // and sway overhead with rays that thin out upward, their light catching
@@ -57,6 +58,7 @@ function Curtain({ c, prefix }) {
   const id = `${prefix}-${c.key}`;
   return (
     <div className={`aura-nl-curtain ${c.className}`} style={{ opacity: c.opacity }}>
+      <Baked name={`nl-curtain-${c.key}`} px={1440} soft>
       <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox={`0 0 ${W} ${AURORA_H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
           <linearGradient id={`${id}-g`} x1="0" y1="1" x2="0" y2="0">
@@ -84,6 +86,7 @@ function Curtain({ c, prefix }) {
         </g>
         <path d={c.hem} fill="none" stroke={c.hemColor} strokeWidth="9" strokeOpacity="0.2" filter={`url(#${id}-hem)`} />
       </svg>
+      </Baked>
     </div>
   );
 }
@@ -125,6 +128,7 @@ function Land({ page }) {
   return (
     <div className={`absolute inset-x-0 bottom-0 ${page ? 'h-[56vh] min-h-[300px]' : 'h-[46vh] min-h-[250px]'}`}>
       {/* The ranges, backlit by the aurora, with mist in the valleys */}
+      <Baked name="nl-ranges" px={2560}>
       <svg className="absolute inset-0 w-full h-full" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <defs>
           {NIGHT_RANGES.map((r, i) => <clipPath key={i} id={`nl-clip-${i}`}><path d={r.path} /></clipPath>)}
@@ -162,6 +166,7 @@ function Land({ page }) {
         <path d={FAR_FOREST.d} fill="#071526" />
         <path d={FAR_FOREST.snow} fill="none" stroke="#9db8d6" strokeOpacity="0.45" strokeWidth="1" />
       </svg>
+      </Baked>
 
       {/* The frozen lake, with the aurora mirrored in it */}
       <div className="absolute inset-x-0 bottom-0 overflow-hidden" style={{ top: `${(SHORE / H) * 100}%` }}>

@@ -4,6 +4,7 @@ import BirdFlock from './Birds';
 import { FloatingCloud } from './Clouds';
 import { ridgePoints, areaUnder, smoothThrough } from './terrain';
 import './dreamscapes.css';
+import Baked from './Baked';
 
 // Golden Dunes: a desert in the last hour before sunset. A big low sun
 // burns behind hazy mesas; dunes roll toward us in layers, each with a long
@@ -274,7 +275,8 @@ export default function GoldenDunes({ variant = 'page' }) {
         <div className="aura-dune-heat absolute inset-x-0" aria-hidden="true" />
 
         {LAYERS.map((d, i) => (
-          <svg key={d.key} className="absolute inset-0 w-full h-full overflow-visible" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <Baked key={d.key} name={`dune-${d.key}`} px={2560}>
+          <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
             <defs>
               <clipPath id={`dune-clip-${i}`}><path d={d.body} /></clipPath>
               <linearGradient id={`dune-body-${i}`} gradientUnits="userSpaceOnUse" x1="0" y1={d.top} x2="0" y2={Math.min(H, d.base + 20)}>
@@ -334,6 +336,7 @@ export default function GoldenDunes({ variant = 'page' }) {
               {d.haze > 0 && <rect x="-100" y={d.base - 70} width={W + 200} height="140" fill={`url(#dune-haze-${i})`} />}
             </g>
           </svg>
+          </Baked>
         ))}
 
         {/* Scrub, stones and the odd tumbleweed on the nearest sand */}

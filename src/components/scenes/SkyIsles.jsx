@@ -4,6 +4,7 @@ import { CloudBank, FloatingCloud } from './Clouds';
 import BirdFlock from './Birds';
 import Balloon from './Balloon';
 import './dreamscapes.css';
+import Baked from './Baked';
 
 // Sky Isles: a bright morning above the clouds. Islands of grass and rock
 // float at every distance (the far ones blue with haze), each breathing up
@@ -89,7 +90,7 @@ function Isle({ isle }) {
   const k = isle.w / 360;
   const trees = isle.extras === 'trees' ? [tree(1, -70, -12, 110), tree(2, 40, -14, 80), tree(3, 120, -8, 58)]
     : isle.extras === 'trees-small' ? [tree(4, -30, -6, 60), tree(5, 30, -6, 44)] : [];
-  return (
+  const drawing = (
     <svg className="aura-isle-bob absolute inset-0 w-full h-full overflow-visible" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice"
       style={{ animationDuration: `${isle.bob}s`, animationDelay: `${isle.delay}s` }} aria-hidden="true">
       <defs>
@@ -174,6 +175,8 @@ function Isle({ isle }) {
       )}
     </svg>
   );
+  // the windmill turns inside its drawing, so that island stays a drawing
+  return isle.extras === 'windmill' ? drawing : <Baked name={`isle-${isle.id}`} px={2560}>{drawing}</Baked>;
 }
 
 // The waterfall off island d's sunny edge, in its own moving layer

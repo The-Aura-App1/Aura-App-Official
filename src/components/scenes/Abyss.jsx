@@ -2,6 +2,7 @@ import React from 'react';
 import seeded from './seeded';
 import { ridgePoints, areaUnder } from './terrain';
 import './dreamscapes.css';
+import Baked from './Baked';
 
 // Abyss: deep under the sea. Shafts of sunlight sway down from a rippling
 // surface; the reef falls away in layers of blue haze, arches and all; the
@@ -312,6 +313,7 @@ export default function Abyss({ variant = 'page' }) {
 
       <div className={`absolute inset-x-0 bottom-0 ${page ? 'h-[58vh] min-h-[300px]' : 'h-[48vh] min-h-[250px]'}`}>
         {/* The far reef and its arch, deep in blue haze */}
+        <Baked name="abyss-far-reef" px={2560}>
         <svg className="absolute inset-0 w-full h-full" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
           <defs>
             <linearGradient id="abyss-far" x1="0" y1="0" x2="0" y2="1">
@@ -333,6 +335,7 @@ export default function Abyss({ variant = 'page' }) {
           </g>
           <rect x="-80" y="200" width={W + 160} height="300" fill="url(#abyss-haze)" />
         </svg>
+        </Baked>
 
         {/* The manta, gliding through the middle distance */}
         <div className="aura-abyss-manta absolute" aria-hidden="true">
@@ -375,17 +378,19 @@ export default function Abyss({ variant = 'page' }) {
           <path d={areaUnder(FLOOR, H)} fill="url(#abyss-floor)" />
         </svg>
         <div className="absolute inset-0 overflow-hidden aura-abyss-caustic-wrap" aria-hidden="true">
-          <svg className="aura-abyss-caustics absolute inset-0 w-full h-full" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
-            <defs>
-              <filter id="abyss-caustic" x="0" y="0" width="100%" height="100%">
-                <feTurbulence type="turbulence" baseFrequency="0.012 0.03" numOctaves="2" seed="4" />
-                <feColorMatrix type="matrix" values="0 0 0 0 0.75  0 0 0 0 0.97  0 0 0 0 1  -4.5 0 0 0 1.05" />
-              </filter>
-            </defs>
-            <g clipPath="url(#abyss-floor-clip)">
-              <rect x="-200" y="440" width={W + 400} height="200" filter="url(#abyss-caustic)" />
-            </g>
-          </svg>
+          <Baked name="abyss-caustics" px={2048} soft>
+            <svg className="aura-abyss-caustics absolute inset-0 w-full h-full" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+              <defs>
+                <filter id="abyss-caustic" x="0" y="0" width="100%" height="100%">
+                  <feTurbulence type="turbulence" baseFrequency="0.012 0.03" numOctaves="2" seed="4" />
+                  <feColorMatrix type="matrix" values="0 0 0 0 0.75  0 0 0 0 0.97  0 0 0 0 1  -4.5 0 0 0 1.05" />
+                </filter>
+              </defs>
+              <g clipPath="url(#abyss-floor-clip)">
+                <rect x="-200" y="440" width={W + 400} height="200" filter="url(#abyss-caustic)" />
+              </g>
+            </svg>
+          </Baked>
         </div>
 
         {/* The near reef: dark rocks, glowing coral tips and tall kelp */}

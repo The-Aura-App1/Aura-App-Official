@@ -3,6 +3,7 @@ import seeded from './seeded';
 import TwinklingStars from './TwinklingStars';
 import { ridgePoints, areaUnder } from './terrain';
 import './dreamscapes.css';
+import Baked from './Baked';
 
 // Lantern Lake: an autumn night of the lantern festival. Paper lanterns
 // drift up from a still lake into a wine-dark sky, swaying and shrinking as
@@ -163,8 +164,12 @@ function LanternDefs() {
 function Moon() {
   return (
     <div className="aura-ll-moon absolute" aria-hidden="true">
-      <svg viewBox="-70 -70 140 140" className="w-full h-full overflow-visible">
+      <svg viewBox="-70 -70 140 140" className="absolute inset-0 w-full h-full overflow-visible">
         <circle r="70" fill="url(#ll-moon-halo)" className="aura-ll-moon-halo" />
+      </svg>
+      {/* the face is baked (its texture and soft seas are filters) */}
+      <Baked name="ll-moon-face" px={560}>
+      <svg viewBox="-70 -70 140 140" className="absolute inset-0 w-full h-full overflow-visible">
         <circle r="30" fill="url(#ll-moon-face)" />
         <g clipPath="url(#ll-moon-clip)">
           <g fill="#d6aa78" opacity="0.5" filter="url(#ll-moon-blur)">
@@ -186,6 +191,7 @@ function Moon() {
           <circle r="30" fill="none" stroke="#c8925c" strokeOpacity="0.35" strokeWidth="6" filter="url(#ll-moon-blur)" />
         </g>
       </svg>
+      </Baked>
       <div className="aura-ll-moon-cloud absolute" />
       <div className="aura-ll-moon-cloud aura-ll-moon-cloud-2 absolute" />
     </div>
@@ -211,21 +217,15 @@ export default function LanternLake({ variant = 'page' }) {
       </div>
 
       <div className={`absolute inset-x-0 bottom-0 ${page ? 'h-[60vh] min-h-[320px]' : 'h-[50vh] min-h-[270px]'}`}>
-        {/* Hills, the village and the far shore */}
+        {/* Hills, the village and the far shore. The hills and roofs are
+            baked (the hills' rough edges are a filter); the windows that
+            flicker, the water and its light stay drawings. */}
+        <Baked name="ll-hills" px={2560}>
         <svg className="absolute inset-0 w-full h-full" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
           <defs>
             <linearGradient id="ll-glow" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#ff8a4c" stopOpacity="0" />
               <stop offset="100%" stopColor="#ff8a4c" stopOpacity="0.28" />
-            </linearGradient>
-            <radialGradient id="ll-pool" cy="20%">
-              <stop offset="0%" stopColor="#ffb06b" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#ffb06b" stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id="ll-water" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#3a1520" />
-              <stop offset="35%" stopColor="#1c0812" />
-              <stop offset="100%" stopColor="#0b0308" />
             </linearGradient>
             <filter id="ll-soft" x="-5%" y="-20%" width="110%" height="140%">
               <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="5" />
@@ -236,6 +236,20 @@ export default function LanternLake({ variant = 'page' }) {
           <rect x="-80" y="250" width={W + 160} height="170" fill="url(#ll-glow)" />
           <path d={areaUnder(HILLS_NEAR, H)} fill="#1d0712" filter="url(#ll-soft)" />
           <path d={ROOFS} fill="#14040c" />
+        </svg>
+        </Baked>
+        <svg className="absolute inset-0 w-full h-full" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="ll-pool" cy="20%">
+              <stop offset="0%" stopColor="#ffb06b" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#ffb06b" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="ll-water" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#3a1520" />
+              <stop offset="35%" stopColor="#1c0812" />
+              <stop offset="100%" stopColor="#0b0308" />
+            </linearGradient>
+          </defs>
           {VILLAGE.map((v, i) => (
             <rect key={i} className={v.flicker ? 'aura-ll-window' : undefined} x={v.x} y={v.y} width={v.w} height={v.w * 1.2} fill="#ffc46b"
               style={v.flicker ? { animationDelay: `${v.delay}s` } : undefined} />
@@ -296,7 +310,10 @@ export default function LanternLake({ variant = 'page' }) {
           ))}
         </div>
 
-        {/* The near banks: maples blazing crimson, a dock and its lantern post */}
+        {/* The near banks: maples blazing crimson, a dock and its lantern
+            post. Baked (the leaves' ragged edges are a filter), except the
+            post's flickering glow and the lantern over it. */}
+        <Baked name="ll-banks" px={2560}>
         <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
           <defs>
             <radialGradient id="ll-crown" cx="50%" cy="85%" r="75%">
@@ -308,10 +325,6 @@ export default function LanternLake({ variant = 'page' }) {
               <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="3" seed="7" />
               <feDisplacementMap in="SourceGraphic" scale="16" />
             </filter>
-            <radialGradient id="ll-post-glow">
-              <stop offset="0%" stopColor="#ffd59a" stopOpacity="0.95" />
-              <stop offset="100%" stopColor="#ff8a3d" stopOpacity="0" />
-            </radialGradient>
           </defs>
           <path d="M -60 640 L -60 580 C 120 560 300 572 520 600 C 560 610 580 626 590 640 Z M 1100 640 C 1130 612 1230 590 1400 584 C 1520 580 1600 586 1660 590 L 1660 640 Z" fill="#0d0308" filter="url(#ll-leafy)" />
           {MAPLES.map((m, i) => (
@@ -326,6 +339,15 @@ export default function LanternLake({ variant = 'page' }) {
           <path d="M 470 604 L 640 596 L 642 602 L 472 610 Z" fill="#2a0e10" />
           <path d="M 500 608 L 500 640 M 560 604 L 560 640 M 620 600 L 620 640" stroke="#1a0609" strokeWidth="5" />
           <rect x="626" y="548" width="4" height="50" fill="#1a0609" />
+        </svg>
+        </Baked>
+        <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="ll-post-glow">
+              <stop offset="0%" stopColor="#ffd59a" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#ff8a3d" stopOpacity="0" />
+            </radialGradient>
+          </defs>
           <circle className="aura-ll-flicker" cx="628" cy="548" r="34" fill="url(#ll-post-glow)" />
           <rect x="621" y="538" width="14" height="16" rx="3" fill="#ffc27a" />
         </svg>

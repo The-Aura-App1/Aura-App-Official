@@ -1,6 +1,7 @@
 import React from 'react';
 import seeded from './seeded';
 import ChimneySmoke from './ChimneySmoke';
+import Baked from './Baked';
 
 const WIDTH  = 1600;
 const HEIGHT = 600;
@@ -221,6 +222,7 @@ function Gusts() {
 function Cirrus({ seed = 11, layer = 'high' }) {
   return (
     <div className={`aura-peaks-cirrus aura-peaks-cirrus-${layer} absolute inset-x-0 top-0 overflow-hidden`} aria-hidden="true">
+      <Baked name={`peaks-cirrus-${layer}`} px={2048}>
       <svg className="aura-peaks-cirrus-drift absolute top-0 h-full" viewBox="0 0 1600 500" preserveAspectRatio="none">
         <defs>
           <filter id={`cirrus-fibers-${layer}`} x="0" y="0" width="100%" height="100%">
@@ -240,6 +242,7 @@ function Cirrus({ seed = 11, layer = 'high' }) {
         </defs>
         <rect width="1600" height="500" fill="#fff" filter={`url(#cirrus-fibers-${layer})`} mask={`url(#cirrus-mask-${layer})`} />
       </svg>
+      </Baked>
     </div>
   );
 }
@@ -287,57 +290,71 @@ export default function SnowyPeaks({ variant = 'page' }) {
       <div className="aura-peaks-sun absolute" />
       <DiamondDust />
       <div className={`aura-peaks-range absolute inset-x-0 bottom-0 ${page ? 'h-[70vh] min-h-[340px]' : 'h-[46vh] min-h-[240px]'}`}>
-        <svg className="absolute inset-0 w-full h-full" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <defs>
-            {RIDGES.map((r, i) => (
-              <clipPath key={i} id={`peaks-clip-${i}`}><path d={r.path} /></clipPath>
-            ))}
-            {/* Mist that thickens towards the valley floor and thins out again
-                below it, so neither edge of the band shows */}
-            <linearGradient id="peaks-mist" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-              <stop offset="35%" stopColor="#ffffff" stopOpacity="0.3" />
-              <stop offset="62%" stopColor="#ffffff" stopOpacity="0.6" />
-              <stop offset="82%" stopColor="#ffffff" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-            </linearGradient>
-            <filter id="peaks-fog-soft" x="-5%" y="-50%" width="110%" height="200%">
-              <feGaussianBlur stdDeviation="10" />
-            </filter>
-            {RIDGES.flatMap((r, i) => r.shades.map((s, j) => (
-              <linearGradient key={`${i}-${j}`} id={`peaks-shade-${i}-${j}`} gradientUnits="userSpaceOnUse"
-                x1={s.from} y1="0" x2={s.to} y2="0">
-                <stop offset="0%" stopColor="#2a3f78" />
-                <stop offset="45%" stopColor="#2a3f78" />
-                <stop offset="100%" stopColor="#2a3f78" stopOpacity="0" />
-              </linearGradient>
-            )))}
-          </defs>
-
-          {RIDGES.map((r, i) => (
-            <g key={i}>
-              <path d={r.path} fill={r.rock} />
-              <g clipPath={`url(#peaks-clip-${i})`}>
-                <path d={r.snowD} fill={r.snow} />
-                {r.shades.map((s, j) => <path key={j} d={s.d} fill={`url(#peaks-shade-${i}-${j})`} opacity={r.shade} />)}
-              </g>
-              {/* Mist settling in the valleys in front of each range */}
-              <path className="aura-peaks-fog" d={r.fogD} fill="url(#peaks-mist)" filter="url(#peaks-fog-soft)" opacity="0.7"
-                style={{ animationDuration: `${34 + i * 9}s`, animationDelay: `${-i * 11}s` }} />
+        {/* Baked into images, one layer per piece so the order stays the
+            same: each range, the mist in front of it (which drifts, so it
+            moves as a whole image and Safari never blurs it again), the
+            pines. The cabin stays a drawing: its smoke and windows move. */}
+        {RIDGES.map((r, i) => (
+          <React.Fragment key={i}>
+            <Baked name={`peaks-ridge-${i}`} px={2560}>
+              <svg className="absolute inset-0 w-full h-full" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                <defs>
+                  <clipPath id={`peaks-clip-${i}`}><path d={r.path} /></clipPath>
+                  {r.shades.map((s, j) => (
+                    <linearGradient key={j} id={`peaks-shade-${i}-${j}`} gradientUnits="userSpaceOnUse" x1={s.from} y1="0" x2={s.to} y2="0">
+                      <stop offset="0%" stopColor="#2a3f78" />
+                      <stop offset="45%" stopColor="#2a3f78" />
+                      <stop offset="100%" stopColor="#2a3f78" stopOpacity="0" />
+                    </linearGradient>
+                  ))}
+                </defs>
+                <path d={r.path} fill={r.rock} />
+                <g clipPath={`url(#peaks-clip-${i})`}>
+                  <path d={r.snowD} fill={r.snow} />
+                  {r.shades.map((s, j) => <path key={j} d={s.d} fill={`url(#peaks-shade-${i}-${j})`} opacity={r.shade} />)}
+                </g>
+              </svg>
+            </Baked>
+            {/* Mist settling in the valleys in front of each range. Its
+                drift (60 viewBox units each way) is 3.75% of the box. */}
+            <Baked name={`peaks-fog-${i}`} px={2560} soft margin={70} boxClass="aura-peaks-fog"
+              boxStyle={{ animationDuration: `${34 + i * 9}s`, animationDelay: `${-i * 11}s` }}>
+              <svg className="absolute inset-0 w-full h-full" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                <defs>
+                  {/* Thickens towards the valley floor and thins out again
+                      below it, so neither edge of the band shows */}
+                  <linearGradient id={`peaks-mist-${i}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+                    <stop offset="35%" stopColor="#ffffff" stopOpacity="0.3" />
+                    <stop offset="62%" stopColor="#ffffff" stopOpacity="0.6" />
+                    <stop offset="82%" stopColor="#ffffff" stopOpacity="0.28" />
+                    <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+                  </linearGradient>
+                  <filter id={`peaks-fog-soft-${i}`} x="-5%" y="-50%" width="110%" height="200%">
+                    <feGaussianBlur stdDeviation="10" />
+                  </filter>
+                </defs>
+                <path d={r.fogD} fill={`url(#peaks-mist-${i})`} filter={`url(#peaks-fog-soft-${i})`} opacity="0.7" />
+              </svg>
+            </Baked>
+          </React.Fragment>
+        ))}
+        <Baked name="peaks-pines" px={2560}>
+          <svg className="absolute inset-0 w-full h-full" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g>
+              <path d={BACK_PINES.bodies} fill="#6c80b3" />
+              <path d={BACK_PINES.lit} fill="#7d91c2" />
+              <path d={BACK_PINES.snow} fill="none" stroke="#f4f7ff" strokeWidth="2" strokeLinecap="round" opacity="0.85" />
             </g>
-          ))}
-
-          <g>
-            <path d={BACK_PINES.bodies} fill="#6c80b3" />
-            <path d={BACK_PINES.lit} fill="#7d91c2" />
-            <path d={BACK_PINES.snow} fill="none" stroke="#f4f7ff" strokeWidth="2" strokeLinecap="round" opacity="0.85" />
-          </g>
-          <rect x="-60" y={HEIGHT - 30} width={WIDTH + 120} height="30" fill="#e8eefb" />
-          <g>
-            <path d={FRONT_PINES.bodies} fill="#3f5288" />
-            <path d={FRONT_PINES.lit} fill="#51669c" />
-            <path d={FRONT_PINES.snow} fill="none" stroke="#f7f9ff" strokeWidth="3" strokeLinecap="round" opacity="0.9" />
-          </g>
+            <rect x="-60" y={HEIGHT - 30} width={WIDTH + 120} height="30" fill="#e8eefb" />
+            <g>
+              <path d={FRONT_PINES.bodies} fill="#3f5288" />
+              <path d={FRONT_PINES.lit} fill="#51669c" />
+              <path d={FRONT_PINES.snow} fill="none" stroke="#f7f9ff" strokeWidth="3" strokeLinecap="round" opacity="0.9" />
+            </g>
+          </svg>
+        </Baked>
+        <svg className="absolute inset-0 w-full h-full" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
           <Cabin />
           <rect x="-60" y={HEIGHT - 12} width={WIDTH + 120} height="12" fill="#f4f7ff" />
         </svg>

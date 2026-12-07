@@ -1,5 +1,6 @@
 import React from 'react';
 import seeded from './seeded';
+import Baked from './Baked';
 
 // Soft, billowing clouds shared by the scenes (first drawn for Day).
 
@@ -36,7 +37,8 @@ export function CloudBank({ layers = CLOUD_LAYERS, className = 'aura-cloud-bank 
       {layers.map((layer, i) => {
         const puffs = cloudPuffs(layer.seed, { width: BANK_WIDTH, ...layer });
         return (
-          <svg key={layer.seed} className="aura-cloud-layer absolute -inset-x-16 bottom-0 w-[calc(100%+8rem)]"
+          <Baked key={layer.seed} name={`${idPrefix}-bank-${layer.seed}`} px={2560} soft>
+          <svg className="aura-cloud-layer absolute -inset-x-16 bottom-0 w-[calc(100%+8rem)]"
             viewBox={`0 ${-BANK_HEADROOM} ${BANK_WIDTH} ${BANK_HEIGHT + BANK_HEADROOM}`} preserveAspectRatio="xMidYMax slice"
             style={{
               height: `${((BANK_HEIGHT + BANK_HEADROOM) / BANK_HEIGHT) * 100}%`,
@@ -59,6 +61,7 @@ export function CloudBank({ layers = CLOUD_LAYERS, className = 'aura-cloud-bank 
               <rect x={-200} y={layer.baseline - 20} width={BANK_WIDTH + 400} height={BANK_HEIGHT} />
             </g>
           </svg>
+          </Baked>
         );
       })}
     </div>
@@ -70,6 +73,7 @@ export function CloudBank({ layers = CLOUD_LAYERS, className = 'aura-cloud-bank 
 export function FloatingCloud({ seed, className, style, top = '#ffffff', bottom = '#e4d9ff', idPrefix = 'float' }) {
   const puffs = cloudPuffs(seed, { width: 260, baseline: 90, minR: 26, maxR: 52, step: 42 });
   return (
+    <Baked name={`${idPrefix}-${seed}`} px={800} soft>
     <svg className={`absolute overflow-visible ${className}`} style={style} viewBox="0 0 260 150" aria-hidden="true">
       <defs>
         <linearGradient id={`${idPrefix}-fill-${seed}`} x1="0" y1="0" x2="0" y2="1">
@@ -87,5 +91,6 @@ export function FloatingCloud({ seed, className, style, top = '#ffffff', bottom 
         <ellipse cx="130" cy="95" rx="100" ry="22" />
       </g>
     </svg>
+    </Baked>
   );
 }
