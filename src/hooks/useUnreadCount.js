@@ -16,8 +16,12 @@ export default function useUnreadCount() {
       }
     }
     load();
-    const interval = setInterval(load, 30000);
-    return () => clearInterval(interval);
+    // Not while the app is in the background (it woke the phone's radio
+    // every 30 seconds for nothing); catches up when it's back
+    const interval = setInterval(() => { if (!document.hidden) load(); }, 30000);
+    const onShow = () => { if (!document.hidden) load(); };
+    document.addEventListener('visibilitychange', onShow);
+    return () => { clearInterval(interval); document.removeEventListener('visibilitychange', onShow); };
   }, []);
 
   return unreadCount;

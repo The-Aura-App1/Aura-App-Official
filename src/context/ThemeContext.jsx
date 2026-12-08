@@ -70,7 +70,8 @@ export function ThemeProvider({ children }) {
     // A custom theme's colors and font live on the page itself (customTheme.js)
     applyCustomVars(themeInfo.id === 'custom');
     root.classList.toggle('dark', themeInfo.base === 'dark' && !publicScenes);
-    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute('content', themeInfo.bar));
+    // (the public pages color the bars from their scenery: useScreenEdges)
+    if (!publicScenes) document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute('content', themeInfo.bar));
     writeStorage(THEME_KEY, themeInfo.id);
     writeStorage(BASE_KEY, themeInfo.base);
   }, [themeInfo, publicScenes]);

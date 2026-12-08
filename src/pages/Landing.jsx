@@ -275,7 +275,9 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="relative px-5 sm:px-10 py-8 border-t border-white/50 dark:border-white/10">
+      {/* No divider line on top: across the scenery it read as a seam in the
+          landscape (Golden Dunes on an iPhone, 2026-12-08) */}
+      <footer className="relative px-5 sm:px-10 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img src="/logo192.png" alt="" className="w-7 h-7 rounded-lg" />

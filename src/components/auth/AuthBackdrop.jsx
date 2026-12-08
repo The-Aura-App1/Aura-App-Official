@@ -280,6 +280,71 @@ function startingScene(themeInfo) {
   return PUBLIC_ROTATION.indexOf(themeInfo.base === 'dark' ? 'night' : 'day');
 }
 
+// The scenery's color along its top and bottom edge on the public pages, per
+// scene (averaged from phone-size shots, 2026-12-08). Safari on iOS 26 no
+// longer reads theme-color: it paints the strip behind the status bar, the
+// fade behind its floating toolbar and the gap below the page's end in the
+// page's own background color, which was the saved theme's light background
+// (a white bar over Night, a gray band under Golden Dunes).
+const EDGES = {
+  day: ['#f6efee', '#fdfcff'],
+  'city-skies': ['#090816', '#0a0618'],
+  'snowy-peaks': ['#dae5f3', '#f0f3fc'],
+  night: ['#2e1d50', '#453a6f'],
+  'golden-dunes': ['#cfb1c2', '#ca8955'],
+  'northern-lights': ['#03040e', '#4f6889'],
+  'sky-isles': ['#c9d8e3', '#fefcfa'],
+  duskfall: ['#05061a', '#180f1c'],
+  abyss: ['#22728e', '#0a1a2b'],
+  'firefly-grove': ['#051211', '#0e1918'],
+  'lantern-lake': ['#0b040a', '#0c0308'],
+};
+
+const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => {
+  const v = Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t);
+  return v.toString(16).padStart(2, '0');
+}).join('');
+
+// Gives the page the scene's top color at the top of the page, its bottom
+// color at the end, and a blend between, so the status bar strip matches
+// the sky when the page opens and the gap under Safari's toolbar matches the
+// ground once scrolled to the end. Also sets theme-color, for browsers that
+// still read it. Puts the theme's own background back when the page closes.
+function useScreenEdges(themeId) {
+  useEffect(() => {
+    const theme = getTheme(themeId);
+    const [top, bottom] = EDGES[themeId] ?? [theme.bar, theme.bar];
+    const root = document.documentElement;
+    const metas = document.querySelectorAll('meta[name="theme-color"]');
+    let last = '';
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      const room = root.scrollHeight - window.innerHeight;
+      const t = room > 0 ? Math.min(1, Math.max(0, window.scrollY / room)) : 0;
+      const color = mixHex(top, bottom, Math.round(t * 16) / 16);
+      if (color === last) return;
+      last = color;
+      root.style.backgroundColor = color;
+      document.body.style.backgroundColor = color;
+      metas.forEach(meta => meta.setAttribute('content', color));
+    };
+    const soon = () => { if (!frame) frame = requestAnimationFrame(paint); };
+    paint();
+    window.addEventListener('scroll', soon, { passive: true });
+    window.addEventListener('resize', soon);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', soon);
+      window.removeEventListener('resize', soon);
+    };
+  }, [themeId]);
+  useEffect(() => () => {
+    document.documentElement.style.backgroundColor = '';
+    document.body.style.backgroundColor = '';
+  }, []);
+}
+
 function useSceneRotation() {
   const { themeInfo, setPublicScenes } = useTheme();
   const [index, setIndex] = useState(() => startingScene(themeInfo));
@@ -295,7 +360,8 @@ function useSceneRotation() {
 
   useEffect(() => {
     if (paused) return undefined;
-    const timer = setInterval(() => setIndex(i => (i + 1) % PUBLIC_ROTATION.length), HOLD_MS);
+    // (not while the tab is in the background: each new scene is a lot of work)
+    const timer = setInterval(() => { if (!document.hidden) setIndex(i => (i + 1) % PUBLIC_ROTATION.length); }, HOLD_MS);
     return () => clearInterval(timer);
   }, [paused]);
 
@@ -311,10 +377,7 @@ function useSceneRotation() {
     return () => clearTimeout(timer);
   }, [index]);
 
-  useEffect(() => {
-    const bar = getTheme(PUBLIC_ROTATION[foreground]).bar;
-    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute('content', bar));
-  }, [foreground]);
+  useScreenEdges(PUBLIC_ROTATION[foreground]);
 
   function togglePaused() {
     writePaused(paused ? null : PUBLIC_ROTATION[index]);

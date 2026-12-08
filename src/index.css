@@ -1150,9 +1150,13 @@ h1, h2, h3 {
 /* While the page is scrolling, the scenery holds still (see utils/scrollCalm.js),
    so the phone spends its effort on the scroll. It picks up again a moment
    after scrolling stops. Not on taps: pausing every scene animation at the
-   moment of a tap made taps slower, not faster (tap-speed.mjs, 2026-12-06). */
+   moment of a tap made taps slower, not faster (tap-speed.mjs, 2026-12-06).
+   It also holds still while a text field has focus (html.is-typing, same
+   file), so typing doesn't compete with it. */
 html.is-scrolling .aura-app-sky *,
-html.is-scrolling .aura-scenery > [aria-hidden] * {
+html.is-scrolling .aura-scenery > [aria-hidden] *,
+html.is-typing .aura-app-sky *,
+html.is-typing .aura-scenery > [aria-hidden] * {
   animation-play-state: paused !important;
 }
 
