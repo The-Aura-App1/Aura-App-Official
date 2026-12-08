@@ -1,5 +1,5 @@
 // Marks the page as scrolling (html.is-scrolling) until it has been still for
-// a moment. index.css pauses the scenery meanwhile, so phones put their effort
+// a moment. index.css pauses the shapes moving inside the scenery drawings meanwhile, so phones put their effort
 // into a smooth scroll.
 export default function startScrollCalm() {
   const root = document.documentElement;

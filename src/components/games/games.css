@@ -147,8 +147,8 @@
 }
 .chip-slide { animation: chip-slide .45s cubic-bezier(.2, .9, .3, 1.1) both; }
 @keyframes chip-slide { from { opacity: 0; transform: translateY(var(--chip-from, 26px)) scale(.8); } }
-.poker-pot-glow { animation: pot-glow 2.6s ease-in-out infinite; }
-@keyframes pot-glow { 50% { filter: drop-shadow(0 0 10px rgba(253, 230, 138, .55)); } }
+.poker-pot-glow { filter: drop-shadow(0 0 10px rgba(253, 230, 138, .55)); opacity: 0; animation: pot-glow 2.6s ease-in-out infinite; }
+@keyframes pot-glow { 50% { opacity: 1; } }
 
 /* ─── Go Fish ──────────────────────────────────────────────── */
 .pond {

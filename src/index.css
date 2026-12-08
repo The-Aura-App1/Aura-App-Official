@@ -1147,16 +1147,25 @@ h1, h2, h3 {
   .dark .aura-glass-card { background-color: rgba(20, 10, 38, 0.86); }
 }
 
-/* While the page is scrolling, the scenery holds still (see utils/scrollCalm.js),
-   so the phone spends its effort on the scroll. It picks up again a moment
-   after scrolling stops. Not on taps: pausing every scene animation at the
-   moment of a tap made taps slower, not faster (tap-speed.mjs, 2026-12-06).
-   It also holds still while a text field has focus (html.is-typing, same
-   file), so typing doesn't compete with it. */
-html.is-scrolling .aura-app-sky *,
-html.is-scrolling .aura-scenery > [aria-hidden] *,
+/* The scenery holds still while a text field has focus (html.is-typing, see
+   utils/scrollCalm.js) and during a game (html.is-playing, GameMatch.jsx), so
+   the phone's effort goes to the keyboard or the board: dragging a pool cue
+   over Lantern Lake ran at 34 fps against 180 with it still (slowed 4x,
+   2026-12-08). Not on taps: pausing every scene animation at the moment of a
+   tap made taps slower, not faster (tap-speed.mjs, 2026-12-06). */
 html.is-typing .aura-app-sky *,
-html.is-typing .aura-scenery > [aria-hidden] * {
+html.is-typing .aura-scenery > [aria-hidden] *,
+html.is-playing .aura-app-sky * {
+  animation-play-state: paused !important;
+}
+/* While the page is scrolling, only the shapes moving inside drawings hold
+   still (they're the ones the main processor redraws), picking up a moment
+   after scrolling stops. Pausing the rest too made the whole background jump
+   back and forth on an iPhone when scrolling and stopping quickly: Safari
+   runs those on the graphics chip, and pausing one snaps it to where the page
+   thinks it is (2026-12-08). */
+html.is-scrolling .aura-app-sky svg *,
+html.is-scrolling .aura-scenery > [aria-hidden] svg * {
   animation-play-state: paused !important;
 }
 

@@ -175,6 +175,12 @@ export default function GameMatch() {
   const [revealing, setRevealing] = useState(false);
   const [showCard, setShowCard] = useState(false);
   useEffect(() => () => clearTimeout(revealTimer.current), []);
+  // The scenery holds still while a game is open (html.is-playing in
+  // index.css): behind a board it made aiming and dragging lag on phones
+  useEffect(() => {
+    document.documentElement.classList.add('is-playing');
+    return () => document.documentElement.classList.remove('is-playing');
+  }, []);
   useEffect(() => {
     const status = data?.match?.status;
     if (!status) return;

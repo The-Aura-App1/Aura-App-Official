@@ -1,7 +1,7 @@
 // Scene cost: how much work a theme's animated scenery makes while the page
 // sits still, which the load-time numbers in phone-speed.mjs can't show.
 //   1. node scripts/serve-build.mjs build-audit 3124
-//   2. node scripts/scene-cost.mjs [--themes night,northern-lights,abyss] [--secs 5] [--css "extra CSS"] [--out scene-cost.json]
+//   2. node scripts/scene-cost.mjs [--themes night,northern-lights,abyss] [--pages /,/games/m-pool] [--secs 5] [--css "extra CSS"] [--out scene-cost.json]
 // Opens the feed at 390x844 (3x) with each theme, waits for it to settle, then
 // records a Chrome trace for a few seconds with no input. Reports busy
 // milliseconds per second on the page's main thread, the compositor, raster
@@ -22,6 +22,8 @@ const SECS = Number(arg('secs', '5'));
 const CSS = arg('css', '');
 const JS = arg('js', '');
 const OUT = arg('out', 'scene-cost.json');
+// --pages: measure other pages instead of the feed (e.g. /games/m-pool,/games/m-chess)
+const PAGES = arg('pages', '/').split(',');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const port = 9800 + Math.floor(Math.random() * 150);
 
@@ -108,11 +110,11 @@ try {
   await page.send('Emulation.setTouchEmulationEnabled', { enabled: true });
   if (JS) await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('load', () => setTimeout(() => { ${JS} }, 4000));` });
   if (CSS) await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = ${JSON.stringify(CSS)}; document.head.append(s); });` });
-  for (const theme of THEMES) {
+  for (const theme of THEMES) for (const where of PAGES) {
     await page.send('Page.navigate', { url: `${BASE}/favicon.ico` }); await sleep(300);
     const storage = { 'aura.tour.v2.audit-me': 'done', 'aura-audit-signed-out': '0', 'aura-theme-id': theme, 'aura-theme-base': theme === 'light' || theme === 'day' ? 'light' : 'dark' };
     await evaluate(`localStorage.clear(); Object.entries(${JSON.stringify(storage)}).forEach(([k, v]) => localStorage.setItem(k, v)); true`);
-    await page.send('Page.navigate', { url: BASE + '/' });
+    await page.send('Page.navigate', { url: BASE + where });
     await sleep(6000);
     const events = [];
     const done = new Promise(r => browser.on(m => {
@@ -145,7 +147,7 @@ try {
     const count = name => events.filter(e => e.name === name && (e.ph === 'X' || e.ph === 'B' || e.ph === 'I' || e.ph === 'i')).length;
     const drawn = count('ProxyImpl::ScheduledActionDraw') || count('LayerTreeHostImpl::PrepareToDraw');
     const mainFrames = count('ProxyMain::BeginMainFrame');
-    results.push({ theme, drawnPerSec: Math.round(drawn / SECS), mainFramesPerSec: Math.round(mainFrames / SECS), mainPerFrame: drawn ? +(sum.main * SECS / drawn).toFixed(2) : null, ...sum, anims, html: applied });
+    results.push({ theme, page: where, drawnPerSec: Math.round(drawn / SECS), mainFramesPerSec: Math.round(mainFrames / SECS), mainPerFrame: drawn ? +(sum.main * SECS / drawn).toFixed(2) : null, ...sum, anims, html: applied });
     const { html, ...shown } = results.at(-1); console.log(JSON.stringify(shown));
   }
   page.ws.close(); browser.ws.close();

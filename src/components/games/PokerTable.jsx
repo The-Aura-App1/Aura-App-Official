@@ -50,7 +50,12 @@ function Board({ view }) {
           ? <PlayingCard key={`${view.hand}-${view.board[i]}`} card={view.board[i]} enter="flip" delay={i < 3 ? i * 110 : 0} />
           : <span key={i} className="w-12 h-[68px] rounded-lg border border-dashed border-white/20" />))}
       </div>
-      <div className="h-7 flex items-center poker-pot-glow"><ChipStack amount={view.pot} label="Pot" from="below" /></div>
+      {/* The glow is a copy underneath with a fixed glow, fading in and out:
+          animating the glow itself redrew it on the main processor every frame */}
+      <div className="h-7 relative flex items-center">
+        <div aria-hidden="true" className="poker-pot-glow absolute inset-0 flex items-center"><ChipStack amount={view.pot} label="Pot" from="below" /></div>
+        <div className="relative flex items-center"><ChipStack amount={view.pot} label="Pot" from="below" /></div>
+      </div>
     </div>
   );
 }
